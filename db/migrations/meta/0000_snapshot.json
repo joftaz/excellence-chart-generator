@@ -1,0 +1,259 @@
+{
+  "id": "9b542827-1bc0-44da-9e04-d4a8ec04dfb3",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.authority": {
+      "name": "authority",
+      "schema": "",
+      "columns": {
+        "code": {
+          "name": "code",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "district": {
+          "name": "district",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sector": {
+          "name": "sector",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sub_sector": {
+          "name": "sub_sector",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "size_class": {
+          "name": "size_class",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "population": {
+          "name": "population",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cluster": {
+          "name": "cluster",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.authority_year": {
+      "name": "authority_year",
+      "schema": "",
+      "columns": {
+        "authority_code": {
+          "name": "authority_code",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "year": {
+          "name": "year",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "learners": {
+          "name": "learners",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "learners_girls": {
+          "name": "learners_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "eligible": {
+          "name": "eligible",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "eligible_girls": {
+          "name": "eligible_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "excellent": {
+          "name": "excellent",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "excellent_girls": {
+          "name": "excellent_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "english5": {
+          "name": "english5",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "english5_girls": {
+          "name": "english5_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "math5": {
+          "name": "math5",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "math5_girls": {
+          "name": "math5_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "physics5": {
+          "name": "physics5",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "physics5_girls": {
+          "name": "physics5_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cs5": {
+          "name": "cs5",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cs5_girls": {
+          "name": "cs5_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tech": {
+          "name": "tech",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tech_girls": {
+          "name": "tech_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "p550": {
+          "name": "p550",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "p550_girls": {
+          "name": "p550_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "p554": {
+          "name": "p554",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "p554_girls": {
+          "name": "p554_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "p_english4": {
+          "name": "p_english4",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "p_english4_girls": {
+          "name": "p_english4_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "authority_year_authority_code_authority_code_fk": {
+          "name": "authority_year_authority_code_authority_code_fk",
+          "tableFrom": "authority_year",
+          "tableTo": "authority",
+          "columnsFrom": [
+            "authority_code"
+          ],
+          "columnsTo": [
+            "code"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "authority_year_authority_code_year_pk": {
+          "name": "authority_year_authority_code_year_pk",
+          "columns": [
+            "authority_code",
+            "year"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

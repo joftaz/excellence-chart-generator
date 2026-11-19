@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { PartnerLogos } from "@/components/PartnerLogos";
 import { SearchBox } from "@/components/SearchBox";
-import { SummaryCards } from "@/components/SummaryCards";
+import { SummarySection } from "@/components/SummarySection";
 import { SITE_NAME } from "@/lib/site";
 
 // Placeholder copy from Figma ("lorem ipsum"), kept until final texts arrive.
@@ -33,33 +33,11 @@ export default function HomePage() {
           <a href="#" className={`${pillButton} w-full lg:w-[246px]`}>
             כלי מחקר השוואתי
           </a>
-          <SearchBox />
+          <SearchBox className="w-full lg:w-[430px]" />
         </div>
       </section>
 
-      <section className="bg-sky px-5 py-16 lg:pb-10 lg:pt-[69px]">
-        <div className="mx-auto flex max-w-[1176px] flex-col items-center gap-[58px] text-center">
-          <div className="flex flex-col items-center gap-[17px]">
-            <h2 className="font-display text-[32px] font-normal leading-tight tracking-normal text-slate lg:text-[40px]">
-              גרפים מסכמים של דו״ח המצוינות
-            </h2>
-            <p className="text-[20px] leading-8 lg:text-[24px]">{INTRO_LEAD}</p>
-          </div>
-
-          <div className="flex w-full flex-col items-center gap-[25px]">
-            <SummaryCards />
-            <a
-              href="#"
-              className="flex h-[41px] w-[153px] items-center justify-center rounded-[9px] border border-gray-4 bg-white text-[18px] leading-8 text-gray-text"
-            >
-              הורדת הגרפים
-            </a>
-            <a href="#" className={`${pillButton} w-full max-w-[350px]`}>
-              הורדת דו״ח המצוינות המלא
-            </a>
-          </div>
-        </div>
-      </section>
+      <SummarySection fullReportButton />
     </>
   );
 }

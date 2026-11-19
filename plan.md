@@ -8,8 +8,8 @@ Data: Google Drive xlsx, tab `2014 - 2024` (authorities × years) — same forma
 Each phase: plan → questions → review → development + usability + Figma reference test → manual test.
 
 1. [~] Architecture + tech stack — docs/architecture.md, all questions answered, awaiting Yoni's review
-2. [ ] Frontend shell: header, footer, home with static charts (frame 49850)
-3. [ ] חיפוש רשות מקומית page, autocomplete + scroll (frame 49810)
+2. [x] Frontend shell: header, footer, home with static charts (frame 49805/49806) — manual test pending
+3. [~] Authority page + search (frame 49810) — built (data import, search, page, chart, CSV); open: English potential 2024 data, manual test
 4. [ ] Explorer (frames 49807, 49808)
 5. [ ] Static ranking images + image hosting
 6. [ ] Additional pages (about, accessibility, …)

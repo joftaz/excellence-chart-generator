@@ -12,6 +12,10 @@ ARG NEXT_PUBLIC_GA_ID
 ENV NEXT_PUBLIC_GA_ID=$NEXT_PUBLIC_GA_ID NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 
+# One-off jobs (migrations, data import): docker compose --profile tools run --rm tools <command>
+FROM build AS tools
+CMD ["npm", "run", "db:migrate"]
+
 FROM node:24-slim AS run
 WORKDIR /app
 ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 NEXT_TELEMETRY_DISABLED=1
