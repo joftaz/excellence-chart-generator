@@ -19,6 +19,8 @@ const rubikDirt = localFont({
 export const metadata: Metadata = {
   title: `${SITE_NAME} — מדד בגרות הייטק`,
   description: "מדד בגרות הייטק: נתוני זכאות לבגרות ברמה מוגברת במתמטיקה ובמקצועות ההייטק לפי רשויות מקומיות.",
+  // Staging stays out of search engines until ALLOW_INDEXING=true is set on the real deployment.
+  robots: process.env.ALLOW_INDEXING === "true" ? undefined : { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
