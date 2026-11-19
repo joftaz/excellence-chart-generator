@@ -91,7 +91,7 @@ export function LineChart({ rows, authorityName }: Props) {
   const yearChipY = chips.length ? Math.max(HEADER_H + 6, Math.min(...chips.map((c) => c.y)) - 38) : HEADER_H + 6;
 
   return (
-    <div>
+    <div className="lg:w-[1190px]">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <fieldset className="flex flex-wrap gap-x-8 gap-y-3">
           <legend className="sr-only">מקצועות להצגה</legend>
@@ -113,7 +113,7 @@ export function LineChart({ rows, authorityName }: Props) {
         </fieldset>
       </div>
 
-      <div ref={scroller} dir="ltr" className="mt-8 overflow-x-auto">
+      <div ref={scroller} dir="ltr" className="mt-6 overflow-x-auto">
         <div
           tabIndex={0}
           role="group"
@@ -154,7 +154,7 @@ export function LineChart({ rows, authorityName }: Props) {
             {[0, 5, 10, 15, 20, 25, 30, 35, 40].map((v) => (
               <g key={v}>
                 {v > 0 && <line x1="0" x2={W} y1={yOf(v)} y2={yOf(v)} stroke="#d7d7d7" strokeWidth="2" strokeDasharray="12 9" />}
-                <text x="0" y={yOf(v) - 8} fill="#b3b3b3" fontSize="25" className="font-display">
+                <text x="0" y={yOf(v) - 8} fill="#b3b3b3" fontSize="24" fontWeight="400" style={{ fontFamily: "var(--font-body)", letterSpacing: 0 }}>
                   {v}%
                 </text>
               </g>
@@ -169,7 +169,8 @@ export function LineChart({ rows, authorityName }: Props) {
                 x={i === lastIndex ? (xOf(i) - STEP / 2 + W) / 2 : xOf(i)}
                 y={HEADER_H / 2 + 1}
                 fill="#fff"
-                fontSize="29"
+                fontSize="28"
+                fontWeight="400"
                 textAnchor="middle"
                 dominantBaseline="middle"
                 className="font-display"
@@ -186,10 +187,10 @@ export function LineChart({ rows, authorityName }: Props) {
               {visible.map((s) => (
                 <g key={s.id}>
                   {segments(s.points).map((seg, k) => (
-                    <polyline key={k} points={seg.map(([i, v]) => `${xOf(i)},${yOf(v)}`).join(" ")} stroke={s.color} strokeWidth="3.4" />
+                    <polyline key={k} points={seg.map(([i, v]) => `${xOf(i)},${yOf(v)}`).join(" ")} stroke={s.color} strokeWidth="3" />
                   ))}
                   {s.points.map((v, i) =>
-                    v === null ? null : <circle key={i} cx={xOf(i)} cy={yOf(v)} r="6.5" fill="#fff" stroke={s.color} strokeWidth="3.2" />,
+                    v === null ? null : <circle key={i} cx={xOf(i)} cy={yOf(v)} r="5.5" fill="#fff" stroke={s.color} strokeWidth="3.2" />,
                   )}
                 </g>
               ))}

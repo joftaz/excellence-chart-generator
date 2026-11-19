@@ -36,9 +36,9 @@ export function AuthorityView({ data }: { data: AuthorityData }) {
             </a>
           </div>
 
-          <h1 className="mt-8 font-display text-[48px] font-normal leading-none tracking-normal text-slate lg:mt-[28px] lg:text-[68px]">{authority.name}</h1>
+          <h1 className="mt-8 font-display text-[48px] font-normal leading-none tracking-normal text-slate lg:mt-[28px] lg:text-[68px] lg:leading-[81px]">{authority.name}</h1>
 
-          <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="mt-6 flex flex-col gap-4 lg:mt-0 lg:flex-row lg:items-center lg:justify-between">
             <p className="text-[18px] leading-8 lg:text-[20px]">
               שיעור הזכאים לתעודת בגרות הכוללת 5 יח״ל במתמטיקה, הייטק, פיזיקה ומדעי המחשב, {yearsLabel}
             </p>
@@ -51,7 +51,7 @@ export function AuthorityView({ data }: { data: AuthorityData }) {
             </a>
           </div>
 
-          <div className="mt-6">
+          <div className="mt-6 lg:mt-[18px]">
             {rows.length ? (
               <LineChart authorityName={authority.name} rows={rows} />
             ) : (
@@ -59,16 +59,16 @@ export function AuthorityView({ data }: { data: AuthorityData }) {
             )}
           </div>
 
-          <div className="mt-6 flex flex-col items-center gap-8 lg:flex-row lg:items-start lg:justify-between">
+          <div className="mt-6 flex flex-col items-center gap-8 lg:mt-[13px] lg:flex-row lg:items-start lg:justify-between">
             <ClusterScale cluster={authority.cluster} />
-            <PartnerLogos className="h-auto w-full max-w-[503px]" />
+            <PartnerLogos className="h-auto w-full max-w-[503px] lg:mt-5" />
           </div>
         </div>
       </section>
 
       <GirlsSection row={currentRow} maxGirls={data.maxGirlsEligible} yearsLabel={yearsLabel} />
       <PotentialSection row={currentRow} maxTotal={data.maxPotentialTotal} />
-      <SummarySection cards={AUTHORITY_PAGE_CARDS} />
+      <SummarySection cards={AUTHORITY_PAGE_CARDS} tall />
     </>
   );
 }

@@ -13,7 +13,7 @@ const INTRO_BODY =
 
 export function PotentialSection({ row, maxTotal }: { row: AuthorityYearRow | undefined; maxTotal: number }) {
   return (
-    <section className="px-5 pb-16 pt-14 lg:pb-[100px] lg:pt-[73px]">
+    <section className="px-5 pb-16 pt-14 lg:pb-[140px] lg:pt-[73px]">
       <div className="mx-auto max-w-[1176px] text-center">
         <h2 className="font-display text-[32px] font-normal leading-tight tracking-normal text-slate lg:text-[40px]">פוטנציאל, מה זה בכלל?</h2>
         <p className="mt-6 text-[20px] leading-8 lg:text-[24px]">
@@ -24,26 +24,26 @@ export function PotentialSection({ row, maxTotal }: { row: AuthorityYearRow | un
 
         {/* Laid out left-to-right like the design: label | girls | total | bar */}
         <div dir="ltr" className="mx-auto mt-12 max-w-[1151px] text-start">
-          <div className="flex items-end gap-2 pb-1 text-[16px] lg:gap-4 lg:text-[18px]">
-            <span className="min-w-0 flex-1 lg:flex-none lg:basis-[270px]" />
-            <span className="w-[52px] text-[#830b5f] lg:w-[62px]">תלמידות</span>
-            <span className="w-[44px] lg:w-[52px]">סה״כ</span>
+          <div className="flex items-end gap-2 pb-1 text-[16px] lg:gap-0 lg:text-[18px]">
+            <span className="min-w-0 flex-1 lg:flex-none lg:basis-[236px]" />
+            <span className="w-[52px] text-[#830b5f] lg:ms-[22px] lg:w-[36px] lg:overflow-visible lg:whitespace-nowrap">תלמידות</span>
+            <span className="w-[44px] lg:ms-[8px] lg:w-[44px] lg:overflow-visible lg:whitespace-nowrap">סה״כ</span>
           </div>
-          <ul className="flex flex-col gap-[28px]">
+          <ul className="flex flex-col gap-[28px] lg:gap-[33px]">
             {ROWS.map(({ key, label }) => {
               const total = row?.[key] ?? null;
               const girls = row?.[`${key}Girls`] ?? null;
               const barPct = total !== null && maxTotal > 0 ? (total / maxTotal) * 100 : 0;
               const girlsPct = total && girls !== null ? (girls / total) * 100 : 0;
               return (
-                <li key={key} className="flex flex-wrap items-center gap-x-2 gap-y-1 lg:flex-nowrap lg:gap-4">
-                  <span className="w-full text-[20px] leading-8 lg:w-[270px] lg:whitespace-nowrap lg:text-[24px]" dir="rtl">
+                <li key={key} className="flex flex-wrap items-center gap-x-2 gap-y-1 lg:flex-nowrap lg:gap-0">
+                  <span className="w-full text-[20px] leading-8 lg:w-[236px] lg:whitespace-nowrap lg:text-end lg:text-[26px]" dir="rtl">
                     {label}
                   </span>
-                  <span className="w-[52px] text-[20px] font-bold text-[#830b5f] lg:w-[62px] lg:text-[22px]">{girls ?? "—"}</span>
-                  <span className="w-[44px] text-[20px] font-bold text-[#333] lg:w-[52px] lg:text-[22px]">{total ?? "—"}</span>
+                  <span className="w-[52px] text-[20px] font-bold text-[#830b5f] lg:ms-[22px] lg:w-[36px] lg:text-[22px]">{girls ?? "—"}</span>
+                  <span className="w-[44px] text-[20px] font-bold text-[#333] lg:ms-[8px] lg:w-[44px] lg:text-[22px]">{total ?? "—"}</span>
                   <div
-                    className="h-[30px] min-w-0 flex-1"
+                    className="h-[30px] min-w-0 flex-1 lg:ms-[2px]"
                     role="img"
                     aria-label={`${label}: ${total ?? "אין נתונים"} סה״כ, מתוכם ${girls ?? "אין נתונים"} תלמידות`}
                   >

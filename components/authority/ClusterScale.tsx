@@ -1,5 +1,6 @@
 const SEGMENTS = 10;
-const segmentColor = (n: number) => (n <= 3 ? "#890017" : n <= 6 ? "#876000" : "#286300");
+// Red 1-3, orange 4-7, green 8-10. The marker (digit + triangle) uses the colour of its segment.
+const segmentColor = (n: number) => (n <= 3 ? "#890017" : n <= 7 ? "#876000" : "#286300");
 
 // Socio-economic cluster (1 = lowest, 10 = highest) as in the Figma "אשכול חברתי כלכלי" widget.
 export function ClusterScale({ cluster }: { cluster: number | null }) {
@@ -7,11 +8,13 @@ export function ClusterScale({ cluster }: { cluster: number | null }) {
 
   return (
     <div className="flex w-[190px] flex-col items-center text-center">
-      <div dir="ltr" className="relative h-[66px] w-[163px]">
+      <div dir="ltr" className="relative h-[60px] w-[163px]">
         {valid && (
           <div className="absolute top-0 flex w-[16px] flex-col items-center" style={{ left: `${(cluster - 1) * 16.6 - 0}px` }}>
-            <span className="font-display text-[44px] font-normal leading-[44px] tracking-normal text-[#2f6a1c]">{cluster}</span>
-            <span aria-hidden className="mt-1 size-0 border-x-[7px] border-t-[8px] border-x-transparent border-t-[#2f6a1c]" />
+            <span className="font-display text-[40px] font-normal leading-[36px] tracking-normal" style={{ color: segmentColor(cluster) }}>
+              {cluster}
+            </span>
+            <span aria-hidden className="mt-[3px] size-0 border-x-[7px] border-t-[8px] border-x-transparent" style={{ borderTopColor: segmentColor(cluster) }} />
           </div>
         )}
         <div className="absolute bottom-0 flex w-full gap-[2px]" role="img" aria-label={valid ? `אשכול חברתי כלכלי ${cluster} מתוך ${SEGMENTS}` : "אשכול חברתי כלכלי לא ידוע"}>
@@ -20,7 +23,7 @@ export function ClusterScale({ cluster }: { cluster: number | null }) {
           ))}
         </div>
       </div>
-      <p className="mt-4 text-[20px] leading-8">אשכול חברתי כלכלי</p>
+      <p className="mt-1.5 text-[20px] leading-8">אשכול חברתי כלכלי</p>
     </div>
   );
 }
