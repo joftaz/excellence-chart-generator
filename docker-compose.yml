@@ -1,0 +1,9 @@
+# Local development / smoke test. Postgres and MinIO (S3) are added in phase 3 and 5.
+services:
+  web:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_GA_ID: ${NEXT_PUBLIC_GA_ID:-}
+    ports:
+      - "3000:3000"

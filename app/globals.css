@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+/* Design tokens from Figma ("מעודכן 19.11" / home frames 49805-49806). */
+@theme {
+  --color-ink: #101828;
+  --color-slate: #3b3b49;
+  --color-charcoal: #333333;
+  --color-royal: #182d88;
+  --color-gray-4: #bdbdbd;
+  --color-gray-text: #6a7282;
+  --color-sky: #f1f7ff;
+  --color-footer: rgb(242 242 244 / 0.4);
+
+  --font-display: var(--font-rubik-dirt), var(--font-body), sans-serif;
+  --font-body: var(--font-inter), var(--font-rubik), system-ui, sans-serif;
+
+  --shadow-card: 0 1px 1.5px rgb(0 0 0 / 0.1), 0 1px 1px rgb(0 0 0 / 0.1);
+}
+
+html {
+  background: #fff;
+}
+
+body {
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: 0.0703px;
+  color: var(--color-ink);
+}

@@ -1,0 +1,19 @@
+# Plan
+
+Goal: public website "מדד בגרות הייטק" (Cities of Excellence / הסדנא לידע ציבורי) — home, rankings, per-authority pages with dynamic charts, explorer, static pages, admin. Architecture and stack: `docs/architecture.md`. Original chart brief: `docs/brief.md` (the 2025 PoC in `reference/poc-2025/` is reference only).
+
+Design: Figma copy `WaQXJFPv5TMq24nKUfUCZ8`, frame "מעודכן 19.11" (original file `UQrKhc3Ztu3EVzmu7KJY4m` is not readable by the MCP).
+Data: Google Drive xlsx, tab `2014 - 2024` (authorities × years) — same format for 2015–2025 later.
+
+Each phase: plan → questions → review → development + usability + Figma reference test → manual test.
+
+1. [~] Architecture + tech stack — docs/architecture.md, all questions answered, awaiting Yoni's review
+2. [ ] Frontend shell: header, footer, home with static charts (frame 49850)
+3. [ ] חיפוש רשות מקומית page, autocomplete + scroll (frame 49810)
+4. [ ] Explorer (frames 49807, 49808)
+5. [ ] Static ranking images + image hosting
+6. [ ] Additional pages (about, accessibility, …)
+7. [ ] Accessibility scan (WCAG AA)
+8. [ ] Admin: image + yearly data upload
+
+Later / could-have: Redash/CKAN, MCP, iframe embeds, campaign block on home.
