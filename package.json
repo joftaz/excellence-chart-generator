@@ -11,7 +11,8 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
-    "ingest": "tsx scripts/ingest/index.ts"
+    "ingest": "tsx scripts/ingest/index.ts",
+    "ingest:english-2024": "tsx scripts/ingest/english-2024.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
