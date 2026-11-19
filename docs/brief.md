@@ -31,8 +31,8 @@ Reference: `reference/template/hof-hasharon-2024.ai` (and `.svg` export), pages 
 
 ## Gaps
 
-- **Per-authority history (2014/2015–2025)** is not in the CSV or the sheet; only 2024. Needed: the raw multi-year Ministry of Education dataset (by `מחזור סיום` × `סמל רשות מקומית`).
-- **2025 data** for the 2026 report (new CSV, same columns).
+- ~~Per-authority history~~ **Resolved:** it is in the Drive workbook, tab `2014 - 2024` (the most important tab; one row per authority × year, 2,478 rows, 233 authorities, 51 columns). The 2015–2025 file will arrive in the exact same format.
+- **2025 data** for the next report: same format as that tab.
 - Exact year window for 2026 report: likely 2015–2025, Hebrew tag `שנת תשפ״ה`.
 
 ## Previous attempt (`reference/poc-2025/`)
