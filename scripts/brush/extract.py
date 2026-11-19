@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""Extract the hand-drawn brush artwork (line segments + ring markers) from the 2024 Illustrator SVG.
+
+Each segment is stored in a normalised frame so it can be stretched between any two chart points:
+  u = distance along the segment / segment length (0..1), v = perpendicular offset in source px.
+Each marker is stored relative to its centre in source px.
+Output: lib/chart/brush.generated.ts
+
+Usage: python3 scripts/brush/extract.py
+Requires: pip install lxml svgelements
+"""
+import math
+import re
+from pathlib import Path
+
+from lxml import etree
+from svgelements import Arc, Close, CubicBezier, Line, Matrix, Move, Path as SvgPath, QuadraticBezier
+
+ROOT = Path(__file__).resolve().parents[2]
+SRC = ROOT / "reference/template/hof-hasharon-2024.svg"
+OUT = ROOT / "lib/chart/brush.generated.ts"
+NS = {"s": "http://www.w3.org/2000/svg"}
+
+# The 2024 chart: 46.4 svg px per year, 6.6 px per %. The web chart (94.6 px / 13.49 px) is ~2.04x larger.
+WEB_SCALE = 94.6 / 46.4
+
+
+def fmt(n: float, digits: int) -> str:
+    s = f"{n:.{digits}f}".rstrip("0").rstrip(".")
+    return "0" if s in ("", "-0") else s
+
+
+def path_to_d(path: SvgPath, du: int, dv: int) -> str | None:
+    out = []
+    xs, ys = [], []
+
+    def pt(p):
+        xs.append(p.x), ys.append(p.y)
+        return f"{fmt(p.x, du)} {fmt(p.y, dv)}"
+
+    for seg in path.segments(transformed=True):
+        if isinstance(seg, Arc):
+            for c in seg.as_cubic_curves():
+                out.append(f"C{pt(c.control1)} {pt(c.control2)} {pt(c.end)}")
+        elif isinstance(seg, Move):
+            out.append(f"M{pt(seg.end)}")
+        elif isinstance(seg, Close):
+            out.append("Z")
+        elif isinstance(seg, Line):
+            out.append(f"L{pt(seg.end)}")
+        elif isinstance(seg, QuadraticBezier):
+            out.append(f"Q{pt(seg.control)} {pt(seg.end)}")
+        elif isinstance(seg, CubicBezier):
+            out.append(f"C{pt(seg.control1)} {pt(seg.control2)} {pt(seg.end)}")
+    if not xs:
+        return None
+    return "".join(out), (max(xs) - min(xs), max(ys) - min(ys))
+
+
+def group_paths(group, matrix: Matrix, du: int, dv: int, min_span: float, length: float = 1.0) -> str:
+    parts = []
+    for el in group.iter():
+        tag = etree.QName(el).localname
+        if tag == "path":
+            d = el.get("d")
+        elif tag == "polygon":
+            pts = el.get("points").split()
+            d = "M" + " L".join(f"{pts[i]},{pts[i + 1]}" for i in range(0, len(pts) - 1, 2)) + "Z"
+        else:
+            continue
+        res = path_to_d(SvgPath(d) * matrix, du, dv)
+        if not res:
+            continue
+        s, (w, h) = res
+        if w * length < min_span and h < min_span:  # drop specks
+            continue
+        parts.append(s)
+    return "".join(parts)
+
+
+def mean_thickness(d: str) -> float:
+    """Average stroke thickness in source px: area of the shape (control-polygon estimate) per unit of normalised length."""
+    total = 0.0
+    for sub in re.findall(r"M[^Z]*Z?", d):
+        pts = []
+        for _, args in re.findall(r"([MLCQ])([^MLCQZ]*)", sub):
+            n = [float(x) for x in re.findall(r"-?\d*\.?\d+", args)]
+            pts += [(n[i], n[i + 1]) for i in range(0, len(n) - 1, 2)]
+        if len(pts) > 2:
+            total += abs(sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1] for i in range(len(pts)))) / 2
+    return total
+
+
+def main() -> None:
+    root = etree.parse(str(SRC)).getroot()
+    graph = root.xpath(".//s:g[@id='_גרפים']", namespaces=NS)[0][0]
+    lines, markers = graph[2], graph[3]
+
+    segments, ring_markers = [], []
+    for s_idx in range(1):  # series 0 only: 10 segment + 11 marker variants are plenty (each is ~10 KB)
+        mk_groups = list(markers[s_idx][1])
+        centres = [(float(g.find("s:ellipse", NS).get("cx")), float(g.find("s:ellipse", NS).get("cy"))) for g in mk_groups]
+        seg_groups = list(lines[s_idx][1])
+        for i, g in enumerate(seg_groups):
+            a, b = centres[i], centres[i + 1]
+            length = math.hypot(b[0] - a[0], b[1] - a[1])
+            theta = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+            m = Matrix(f"scale({1 / length} 1) rotate({-theta}) translate({-a[0]} {-a[1]})")
+            inner = g.find("s:g", NS)  # series 0 has a helper <line> + inner <g>; series 1 has the paths directly
+            d = group_paths(inner if inner is not None else g, m, 3, 1, 0.5, length)
+            if d:
+                segments.append(d)
+        for g, c in zip(mk_groups, centres):
+            m = Matrix(f"translate({-c[0]} {-c[1]})")
+            inner = g.find("s:g", NS)
+            d = group_paths(inner if inner is not None else g, m, 1, 1, 0.4)
+            if d:
+                ring_markers.append(d)
+
+    def ts_array(name: str, items: list[str]) -> str:
+        body = ",\n".join(f'  "{d}"' for d in items)
+        return f"export const {name}: string[] = [\n{body},\n];\n"
+
+    OUT.write_text(
+        "// GENERATED by scripts/brush/extract.py from reference/template/hof-hasharon-2024.svg. Do not edit.\n"
+        f"export const BRUSH_SCALE = {WEB_SCALE:.4f};\n\n"
+        "/** Segment brush shapes: x = fraction along the segment (0..1), y = perpendicular offset (source px). */\n"
+        + ts_array("BRUSH_SEGMENTS", segments)
+        + "\n/** Mean thickness of each segment shape (source px); the chart evens them out. */\n"
+        + f"export const BRUSH_SEGMENT_THICKNESS: number[] = [{', '.join(f'{mean_thickness(d):.2f}' for d in segments)}];\n"
+        + "\n/** Ring marker brush shapes, centred on (0,0) (source px). */\n"
+        + ts_array("BRUSH_MARKERS", ring_markers)
+    )
+    kb = OUT.stat().st_size / 1024
+    print(f"{len(segments)} segments, {len(ring_markers)} markers, {kb:.0f} KB -> {OUT.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

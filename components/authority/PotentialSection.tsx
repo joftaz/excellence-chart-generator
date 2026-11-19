@@ -26,8 +26,11 @@ export function PotentialSection({ row, maxTotal }: { row: AuthorityYearRow | un
         <div dir="ltr" className="mx-auto mt-12 max-w-[1151px] text-start">
           <div className="flex items-end gap-2 pb-1 text-[16px] lg:gap-0 lg:text-[18px]">
             <span className="min-w-0 flex-1 lg:flex-none lg:basis-[236px]" />
-            <span className="w-[52px] text-[#830b5f] lg:ms-[22px] lg:w-[36px] lg:overflow-visible lg:whitespace-nowrap">תלמידות</span>
-            <span className="w-[44px] lg:ms-[8px] lg:w-[44px] lg:overflow-visible lg:whitespace-nowrap">סה״כ</span>
+            {/* Right-aligned over the girls number; the text may extend to the left, over the empty label column */}
+            <span className="relative h-6 w-[52px] shrink-0 lg:w-[53px]">
+              <span className="absolute bottom-0 right-0 whitespace-nowrap text-[#830b5f] lg:pe-[5px]">תלמידות</span>
+            </span>
+            <span className="w-[44px] shrink-0 whitespace-nowrap lg:ms-[13px] lg:w-[48px]">סה״כ</span>
           </div>
           <ul className="flex flex-col gap-[28px] lg:gap-[33px]">
             {ROWS.map(({ key, label }) => {
@@ -40,10 +43,10 @@ export function PotentialSection({ row, maxTotal }: { row: AuthorityYearRow | un
                   <span className="w-full text-[20px] leading-8 lg:w-[236px] lg:whitespace-nowrap lg:text-end lg:text-[26px]" dir="rtl">
                     {label}
                   </span>
-                  <span className="w-[52px] text-[20px] font-bold text-[#830b5f] lg:ms-[22px] lg:w-[36px] lg:text-[22px]">{girls ?? "—"}</span>
-                  <span className="w-[44px] text-[20px] font-bold text-[#333] lg:ms-[8px] lg:w-[44px] lg:text-[22px]">{total ?? "—"}</span>
+                  <span className="w-[52px] shrink-0 text-end text-[20px] font-bold text-[#830b5f] lg:w-[53px] lg:pe-[5px] lg:text-[20px]">{girls ?? "—"}</span>
+                  <span className="w-[44px] shrink-0 text-[20px] font-bold text-[#333] lg:ms-[13px] lg:w-[48px] lg:text-[20px]">{total ?? "—"}</span>
                   <div
-                    className="h-[30px] min-w-0 flex-1 lg:ms-[2px]"
+                    className="h-[30px] min-w-0 flex-1 lg:ms-[3px]"
                     role="img"
                     aria-label={`${label}: ${total ?? "אין נתונים"} סה״כ, מתוכם ${girls ?? "אין נתונים"} תלמידות`}
                   >

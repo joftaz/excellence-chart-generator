@@ -2,9 +2,12 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { latestYears, series, type Gender, type Subject, type YearCounts } from "@/lib/data/metrics";
+import { BRUSH_MARKERS, BRUSH_SCALE, BRUSH_SEGMENTS, BRUSH_SEGMENT_THICKNESS } from "@/lib/chart/brush.generated";
 import { SUBJECTS } from "@/lib/subjects";
 
 const YEARS_SHOWN = 11;
+/** Target line thickness in source px (about 3.5px at chart size); every brush shape is scaled to it. */
+const LINE_THICKNESS = 1.7;
 
 // Geometry from the Figma frame (px at design size, relative to the chart's top-left corner).
 const W = 1190;
@@ -132,11 +135,13 @@ export function LineChart({ rows, authorityName }: Props) {
             aria-hidden="true"
           >
             <defs>
-              {/* Hand-drawn "crayon" wobble for the lines */}
-              <filter id={`${uid}-rough`} x="-2%" y="-5%" width="104%" height="110%">
-                <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4" result="noise" />
-                <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.2" />
-              </filter>
+              {/* Hand-drawn brush artwork taken from the 2024 print chart (see scripts/brush/extract.py) */}
+              {BRUSH_SEGMENTS.map((d, k) => (
+                <path key={`s${k}`} id={`${uid}-seg${k}`} d={d} />
+              ))}
+              {BRUSH_MARKERS.map((d, k) => (
+                <path key={`m${k}`} id={`${uid}-mk${k}`} d={d} />
+              ))}
               <filter id={`${uid}-shadow`} x="-20%" y="-30%" width="140%" height="180%">
                 <feDropShadow dx="0" dy="2" stdDeviation="2" floodColor="#000" floodOpacity="0.25" />
               </filter>
@@ -183,14 +188,23 @@ export function LineChart({ rows, authorityName }: Props) {
             {active !== null && <line x1={activeX} x2={activeX} y1={yearChipY + CHIP_H} y2={AXIS_Y} stroke="#8c8f9c" strokeWidth="1.5" />}
 
             {/* series */}
-            <g filter={`url(#${uid}-rough)`} fill="none" strokeLinecap="round" strokeLinejoin="round">
-              {visible.map((s) => (
-                <g key={s.id}>
-                  {segments(s.points).map((seg, k) => (
-                    <polyline key={k} points={seg.map(([i, v]) => `${xOf(i)},${yOf(v)}`).join(" ")} stroke={s.color} strokeWidth="3" />
-                  ))}
+            <g>
+              {visible.map((s, si) => (
+                <g key={s.id} fill={s.color}>
+                  {pairs(s.points).map(([i, a, b]) => {
+                    const [x1, y1, x2, y2] = [xOf(i), yOf(a), xOf(i + 1), yOf(b)];
+                    const len = Math.hypot(x2 - x1, y2 - y1);
+                    const deg = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
+                    const shape = (i + si * 3) % BRUSH_SEGMENTS.length;
+                    return <use key={i} href={`#${uid}-seg${shape}`} transform={`translate(${x1} ${y1}) rotate(${deg}) scale(${len} ${(BRUSH_SCALE * LINE_THICKNESS) / BRUSH_SEGMENT_THICKNESS[shape]})`} />;
+                  })}
                   {s.points.map((v, i) =>
-                    v === null ? null : <circle key={i} cx={xOf(i)} cy={yOf(v)} r="5.5" fill="#fff" stroke={s.color} strokeWidth="3.2" />,
+                    v === null ? null : (
+                      <g key={i} transform={`translate(${xOf(i)} ${yOf(v)}) scale(${BRUSH_SCALE})`}>
+                        <ellipse rx="2.8" ry="3" fill="#fff" />
+                        <use href={`#${uid}-mk${(i + si * 4) % BRUSH_MARKERS.length}`} />
+                      </g>
+                    ),
                   )}
                 </g>
               ))}
@@ -254,18 +268,15 @@ export function LineChart({ rows, authorityName }: Props) {
   );
 }
 
-/** Consecutive runs of known values; a missing year breaks the line. */
-function segments(points: (number | null)[]): [number, number][][] {
-  const out: [number, number][][] = [];
-  let run: [number, number][] = [];
-  points.forEach((v, i) => {
-    if (v === null) {
-      if (run.length) out.push(run);
-      run = [];
-    } else run.push([i, v]);
-  });
-  if (run.length) out.push(run);
-  return out.filter((r) => r.length > 1);
+/** Consecutive pairs of known values as [index of first, first, second]; a missing year breaks the line. */
+function pairs(points: (number | null)[]): [number, number, number][] {
+  const out: [number, number, number][] = [];
+  for (let i = 0; i < points.length - 1; i++) {
+    const a = points[i];
+    const b = points[i + 1];
+    if (a !== null && b !== null) out.push([i, a, b]);
+  }
+  return out;
 }
 
 function Check({
