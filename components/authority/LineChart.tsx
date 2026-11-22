@@ -8,6 +8,9 @@ import { SUBJECTS } from "@/lib/subjects";
 const YEARS_SHOWN = 11;
 /** Target line thickness in source px (about 3.5px at chart size); every brush shape is scaled to it. */
 const LINE_THICKNESS = 1.7;
+/** Dashed (boys) lines: dash + gap length in chart px; every brush segment starts with a dash. */
+const DASH_PERIOD = 22;
+const DASH_GAP = 9;
 
 // Geometry from the Figma frame (px at design size, relative to the chart's top-left corner).
 const W = 1190;
@@ -178,6 +181,11 @@ export function LineChart({ rows, authorityName }: Props) {
               {BRUSH_MARKERS.map((d, k) => (
                 <path key={`m${k}`} id={`${uid}-mk${k}`} d={d} />
               ))}
+              <clipPath id={`${uid}-dash`} clipPathUnits="userSpaceOnUse">
+                {Array.from({ length: 45 }, (_, k) => (
+                  <rect key={k} x={k * DASH_PERIOD} y="-20" width={DASH_PERIOD - DASH_GAP} height="40" />
+                ))}
+              </clipPath>
               <filter id={`${uid}-shadow`} x="-20%" y="-30%" width="140%" height="180%">
                 <feDropShadow dx="0" dy="2" stdDeviation="2" floodColor="#000" floodOpacity="0.25" />
               </filter>
@@ -229,11 +237,16 @@ export function LineChart({ rows, authorityName }: Props) {
                 <g key={s.key} fill={s.color}>
                   {pairs(s.points).map(([i, a, b]) => {
                     const [x1, y1, x2, y2] = [xOf(i), yOf(a), xOf(i + 1), yOf(b)];
-                    if (s.dashed) return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={s.color} strokeWidth="4" strokeLinecap="round" strokeDasharray="10 9" />;
                     const len = Math.hypot(x2 - x1, y2 - y1);
                     const deg = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
                     const shape = (i + si * 3) % BRUSH_SEGMENTS.length;
-                    return <use key={i} href={`#${uid}-seg${shape}`} transform={`translate(${r(x1)} ${r(y1)}) rotate(${r(deg)}) scale(${r(len)} ${r((BRUSH_SCALE * LINE_THICKNESS) / BRUSH_SEGMENT_THICKNESS[shape])})`} />;
+                    const brush = <use href={`#${uid}-seg${shape}`} transform={`scale(${r(len)} ${r((BRUSH_SCALE * LINE_THICKNESS) / BRUSH_SEGMENT_THICKNESS[shape])})`} />;
+                    // Dashed: the same brush stroke, cut into dashes along its own axis (clip is in the rotated frame).
+                    return (
+                      <g key={i} transform={`translate(${r(x1)} ${r(y1)}) rotate(${r(deg)})`} clipPath={s.dashed ? `url(#${uid}-dash)` : undefined}>
+                        {brush}
+                      </g>
+                    );
                   })}
                   {s.points.map((v, i) =>
                     v === null ? null : (
