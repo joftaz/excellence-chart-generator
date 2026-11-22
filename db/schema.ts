@@ -16,6 +16,31 @@ export const authority = pgTable("authority", {
 const count = (name: string) => integer(name);
 
 // Raw counts only. "Girls" columns are the subset of girls in each count.
+const counts = () => ({
+  learners: count("learners"),
+  learnersGirls: count("learners_girls"),
+  eligible: count("eligible"),
+  eligibleGirls: count("eligible_girls"),
+  excellent: count("excellent"),
+  excellentGirls: count("excellent_girls"),
+  english5: count("english5"),
+  english5Girls: count("english5_girls"),
+  math5: count("math5"),
+  math5Girls: count("math5_girls"),
+  physics5: count("physics5"),
+  physics5Girls: count("physics5_girls"),
+  cs5: count("cs5"),
+  cs5Girls: count("cs5_girls"),
+  tech: count("tech"),
+  techGirls: count("tech_girls"),
+  p550: count("p550"),
+  p550Girls: count("p550_girls"),
+  p554: count("p554"),
+  p554Girls: count("p554_girls"),
+  pEnglish4: count("p_english4"),
+  pEnglish4Girls: count("p_english4_girls"),
+});
+
 export const authorityYear = pgTable(
   "authority_year",
   {
@@ -23,31 +48,25 @@ export const authorityYear = pgTable(
       .notNull()
       .references(() => authority.code),
     year: smallint("year").notNull(),
-    learners: count("learners"),
-    learnersGirls: count("learners_girls"),
-    eligible: count("eligible"),
-    eligibleGirls: count("eligible_girls"),
-    excellent: count("excellent"),
-    excellentGirls: count("excellent_girls"),
-    english5: count("english5"),
-    english5Girls: count("english5_girls"),
-    math5: count("math5"),
-    math5Girls: count("math5_girls"),
-    physics5: count("physics5"),
-    physics5Girls: count("physics5_girls"),
-    cs5: count("cs5"),
-    cs5Girls: count("cs5_girls"),
-    tech: count("tech"),
-    techGirls: count("tech_girls"),
-    p550: count("p550"),
-    p550Girls: count("p550_girls"),
-    p554: count("p554"),
-    p554Girls: count("p554_girls"),
-    pEnglish4: count("p_english4"),
-    pEnglish4Girls: count("p_english4_girls"),
+    ...counts(),
   },
   (t) => [primaryKey({ columns: [t.authorityCode, t.year] })],
 );
 
+/**
+ * The same counts per district and year. Filled by `npm run districts:build` (summing the authorities) until the
+ * ministry's district figures for 2025 arrive (see docs/phase-4-plan.md); rates are always computed in code.
+ */
+export const districtYear = pgTable(
+  "district_year",
+  {
+    district: text("district").notNull(),
+    year: smallint("year").notNull(),
+    ...counts(),
+  },
+  (t) => [primaryKey({ columns: [t.district, t.year] })],
+);
+
 export type AuthorityRow = typeof authority.$inferSelect;
 export type AuthorityYearRow = typeof authorityYear.$inferSelect;
+export type DistrictYearRow = typeof districtYear.$inferSelect;

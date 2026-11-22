@@ -15,7 +15,7 @@ Figma: the research-tool screens Hila exported on 22.11 (two tabs, filter select
 ## Proposed scope
 - Route `/explorer` (tab and filters in the URL so a view can be shared and the download matches what is on screen).
 - Reuse `components/authority/LineChart.tsx`, generalised from "one authority × subjects" to "N lines" (authority or district × subject × gender).
-- **Districts:** create a dedicated `district_year` table (district × year, raw counts, same shape as `authority_year`) that the district view will read. **For now the table is filled by summing the authorities' raw counts** (sum counts, then compute the rate in code; never average rates), because the workbook tab "מחוזות גיאוגרפיים" is partial: no girls count of learners, no separate physics 5 / CS 5. When the 2025 data arrives it is replaced by the real figures (follow-up issue #7).
+- **Districts:** create a dedicated `district_year` table (district × year, raw counts, same shape as `authority_year`) that the district view will read. **For now the table is filled by `npm run districts:build`, which sums the authorities' raw counts** (sum counts, then compute the rate in code; never average rates), because the workbook tab "מחוזות גיאוגרפיים" is partial: no girls count of learners, no separate physics 5 / CS 5. When the 2025 data arrives it is replaced by the real figures (follow-up issue #7).
 - CSV download of the lines on screen.
 - Keyboard-accessible picker (combobox with search), hidden data table for screen readers as on the authority page.
 

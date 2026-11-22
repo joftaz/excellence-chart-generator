@@ -8,6 +8,13 @@
       "when": 1795090433543,
       "tag": "0000_reflective_barracuda",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795350528378,
+      "tag": "0001_outstanding_kronos",
+      "breakpoints": true
     }
   ]
 }

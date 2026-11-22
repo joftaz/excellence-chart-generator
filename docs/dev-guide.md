@@ -7,6 +7,7 @@
 | Local production run | `export DATABASE_URL=postgres://app:app@localhost:5432/excellence && npm run build && npx next start -p 3100` |
 | Local Postgres | `docker compose up -d db` then `npm run db:migrate` |
 | Import data | `npm run ingest -- <workbook.xlsx>` (tab `2014 - 2024`), then `npm run ingest:english-2024` |
+| District table | `npm run districts:build` after every ingest (sums the authorities into `district_year`; replaced by the ministry's district figures with the 2025 data, issue #7) |
 | Full stack in Docker | `docker compose up -d --build web` → http://localhost:3000 |
 | Regenerate chart brush | `python3 scripts/brush/extract.py` (needs `pip install lxml svgelements` in a venv) |
 

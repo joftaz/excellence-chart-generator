@@ -1,7 +1,6 @@
 import { asc, eq, inArray } from "drizzle-orm";
-import { authority, authorityYear, type AuthorityRow, type AuthorityYearRow } from "@/db/schema";
+import { authority, authorityYear, districtYear, type AuthorityRow, type AuthorityYearRow } from "@/db/schema";
 import { getDb } from "@/lib/db";
-import { districtRows } from "./explorer";
 import type { YearCounts } from "./metrics";
 
 export type AuthorityListItem = { code: number; name: string };
@@ -59,13 +58,12 @@ export async function getAuthoritiesRows(codes: number[]): Promise<AuthorityRows
 }
 
 /**
- * Raw counts per district and year, summed from the authorities (for now; a dedicated district table
- * replaces this when the 2025 data arrives, see docs/phase-4-plan.md). Rates are computed later in code.
+ * Raw counts per district and year from the dedicated district table (filled by `npm run districts:build`
+ * until the 2025 data arrives, see docs/phase-4-plan.md). Rates are computed later in code.
  */
 export async function getDistrictRows(): Promise<Record<string, YearCounts[]>> {
-  const rows = await getDb()
-    .select({ district: authority.district, row: authorityYear })
-    .from(authorityYear)
-    .innerJoin(authority, eq(authority.code, authorityYear.authorityCode));
-  return districtRows(rows.map(({ district, row }) => ({ ...row, district })));
+  const rows = await getDb().select().from(districtYear).orderBy(asc(districtYear.district), asc(districtYear.year));
+  const out: Record<string, YearCounts[]> = {};
+  for (const { district, ...counts } of rows) (out[district] ??= []).push(counts);
+  return out;
 }
