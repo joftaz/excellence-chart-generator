@@ -10,7 +10,9 @@ const DASH_PERIOD = 22;
 const DASH_GAP = 9;
 
 // Geometry from the Figma frame (px at design size, relative to the chart's top-left corner).
-const W = 1190;
+/** Width of the chart in the Figma frame; drawn 1:1 on desktop and shared by every page that shows it. */
+export const CHART_WIDTH = 1190;
+const W = CHART_WIDTH;
 const H = 656;
 const HEADER_H = 42;
 const AXIS_Y = 649;
@@ -113,7 +115,7 @@ export function BrushChart({ years, lines: visible, ariaLabel, caption }: Props)
   const yearChipY = chips.length ? Math.max(HEADER_H + 6, Math.min(...chips.map((c) => c.y)) - 38) : HEADER_H + 6;
 
   return (
-    <>
+    <div className="w-full" style={{ maxWidth: CHART_WIDTH }}>
       <div ref={scroller} dir="ltr" className="overflow-x-auto">
         <div
           tabIndex={0}
@@ -272,7 +274,7 @@ export function BrushChart({ years, lines: visible, ariaLabel, caption }: Props)
           ))}
         </tbody>
       </table>
-    </>
+    </div>
   );
 }
 

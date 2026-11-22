@@ -36,7 +36,7 @@ export function LineChart({ rows, authorityName }: Props) {
   }, [rows, years, view, subjects]);
 
   return (
-    <div className="lg:w-[1190px]">
+    <div>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-8">
         <label className="flex shrink-0 items-center">
           <span className="sr-only">פילוח לפי מגדר</span>
