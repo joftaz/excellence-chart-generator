@@ -10,10 +10,12 @@ Each phase: plan (`docs/phase-N-plan.md`) → questions to Yoni → his review �
 1. [~] Architecture + tech stack — docs/architecture.md, all questions answered, awaiting Yoni's review
 2. [x] Frontend shell: header, footer, home with static charts (frame 49805/49806) — manual test pending
 3. [~] Authority page + search (frame 49810) — built (data import, search, page, chart, CSV); open: English potential 2024 data, manual test
-4. [ ] Explorer (frames 49807, 49808)
+4. [~] Explorer (research tool) — plan written (docs/phase-4-plan.md), answers received, ready to build; district data follow-up for 2025 in issue #7
 5. [~] Static ranking images + image hosting — viewer built (home + authority cards open a carousel; PNGs in public/rankings, base URL via NEXT_PUBLIC_RANKING_IMAGES_BASE_URL); manual test pending
 6. [ ] Additional pages (about, accessibility, …)
 7. [ ] Accessibility scan (WCAG AA)
 8. [ ] Admin: image + yearly data upload
+
+Waiting on the designer (Hila): landing-page button copy (#4), favicon and tab title (#5). Do not change before she confirms.
 
 Later / could-have: Redash/CKAN, MCP, iframe embeds, campaign block on home.
