@@ -65,15 +65,15 @@ export function RankingViewer({ index, onIndexChange }: { index: number | null; 
           </button>
 
           <div className="flex flex-wrap items-center justify-center gap-x-[42px] gap-y-3">
-            <button type="button" onClick={() => onIndexChange(null)} className={actionButton}>
-              סגירה
-            </button>
+            <span dir="ltr" aria-live="polite" className="text-[20px] leading-8 text-white">
+              {(index ?? 0) + 1}/{count}
+            </span>
             <a href={rankingDownloadUrl(current.slug)} download={`${current.slug}.png`} className={actionButton}>
               שמירת גרף
             </a>
-            <span dir="ltr" aria-live="polite" className="text-[24px] leading-8 text-white">
-              {(index ?? 0) + 1}/{count}
-            </span>
+            <button type="button" onClick={() => onIndexChange(null)} className={actionButton}>
+              סגירה
+            </button>
           </div>
         </div>
       )}
