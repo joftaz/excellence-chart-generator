@@ -22,7 +22,7 @@ Figma: the research-tool screens Hila exported on 22.11 (two tabs, filter select
 ## Decisions (Yoni)
 1. Compare **up to 3 authorities** at once.
 2. **One subject** at a time.
-3. District names as Hila wrote them. One district does not exist yet and will only appear in the 2025 table (which one and its name: ask Hila).
+3. District names as Hila wrote them. One district does not exist yet and will only appear in the 2025 table: **מחוז התיישבותי** (already in the Figma).
 4. Years shown: **2014–2024**.
 5. District figures: create the DB table, but compute from the authorities for now (the Excel is partial); switch to the table with the 2025 data.
 6. Download: CSV, one row per place x year (default accepted).
