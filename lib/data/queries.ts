@@ -1,6 +1,7 @@
-import { asc, eq } from "drizzle-orm";
-import { authority, authorityYear, type AuthorityRow, type AuthorityYearRow } from "@/db/schema";
+import { asc, eq, inArray } from "drizzle-orm";
+import { authority, authorityYear, districtYear, type AuthorityRow, type AuthorityYearRow } from "@/db/schema";
 import { getDb } from "@/lib/db";
+import type { YearCounts } from "./metrics";
 
 export type AuthorityListItem = { code: number; name: string };
 
@@ -39,4 +40,30 @@ export async function getAuthorityData(code: number): Promise<AuthorityData | nu
     maxGirlsEligible: max(latest.flatMap((r) => [r.math5Girls, r.techGirls, r.physics5Girls, r.cs5Girls])),
     maxPotentialTotal: max(latest.flatMap((r) => [r.p550, r.p554, r.pEnglish4])),
   };
+}
+
+export type AuthorityRows = { code: number; name: string; rows: AuthorityYearRow[] };
+
+/** Year rows of the chosen authorities (the explorer compares only a few at once). */
+export async function getAuthoritiesRows(codes: number[]): Promise<AuthorityRows[]> {
+  if (!codes.length) return [];
+  const db = getDb();
+  const auths = await db.select({ code: authority.code, name: authority.name }).from(authority).where(inArray(authority.code, codes));
+  const rows = await db.select().from(authorityYear).where(inArray(authorityYear.authorityCode, codes)).orderBy(asc(authorityYear.year));
+  // Keep the order the caller asked for (it decides the line colours).
+  return codes.flatMap((code) => {
+    const a = auths.find((x) => x.code === code);
+    return a ? [{ ...a, rows: rows.filter((r) => r.authorityCode === code) }] : [];
+  });
+}
+
+/**
+ * Raw counts per district and year from the dedicated district table (filled by `npm run districts:build`
+ * until the 2025 data arrives, see docs/phase-4-plan.md). Rates are computed later in code.
+ */
+export async function getDistrictRows(): Promise<Record<string, YearCounts[]>> {
+  const rows = await getDb().select().from(districtYear).orderBy(asc(districtYear.district), asc(districtYear.year));
+  const out: Record<string, YearCounts[]> = {};
+  for (const { district, ...counts } of rows) (out[district] ??= []).push(counts);
+  return out;
 }

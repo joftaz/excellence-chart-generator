@@ -31,7 +31,7 @@ export function AuthorityView({ data }: { data: AuthorityData }) {
 
           <div className="mt-6 flex flex-col gap-4 lg:mt-0 lg:flex-row lg:gap-5">
             <SearchBox defaultValue="" className="w-full lg:w-[308px]" />
-            <a href="#" className={`${pillButton} w-full lg:w-[246px]`}>
+            <a href="/explorer" className={`${pillButton} w-full lg:w-[246px]`}>
               כלי מחקר השוואתי
             </a>
           </div>

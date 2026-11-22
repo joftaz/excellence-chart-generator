@@ -30,7 +30,7 @@ export default function HomePage() {
         </p>
 
         <div className="mt-[47px] flex w-full flex-col items-center gap-4 lg:w-auto lg:flex-row lg:gap-[47px]">
-          <a href="#" className={`${pillButton} w-full lg:w-[246px]`}>
+          <a href="/explorer" className={`${pillButton} w-full lg:w-[246px]`}>
             כלי מחקר השוואתי
           </a>
           <SearchBox className="w-full lg:w-[430px]" />
