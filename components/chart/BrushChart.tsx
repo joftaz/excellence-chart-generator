@@ -18,7 +18,10 @@ const AXIS_Y = 649;
 const PLOT_H = 540;
 const FIRST_X = 119;
 const STEP = 94.6;
-const CHIP_W = 64;
+/** Minimum chip width; chips with a label (place name) grow to fit it. */
+const CHIP_W_MIN = 64;
+/** Rough width of one label character at the chip's 11px font (Hebrew), plus the padding. */
+const LABEL_CHAR_W = 6.3;
 const CHIP_H = 28;
 /** Comparison chips carry a small gender label above the value. */
 const CHIP_H_LABELED = 40;
@@ -73,6 +76,7 @@ export function BrushChart({ years, lines: visible, ariaLabel, caption }: Props)
   const ticks = Array.from({ length: top / tickStep + 1 }, (_, i) => i * tickStep);
   const yOf = (pct: number) => AXIS_Y - pct * (PLOT_H / top);
   const chipH = visible.some((l) => l.chipLabel) ? CHIP_H_LABELED : CHIP_H;
+  const chipW = Math.max(CHIP_W_MIN, Math.ceil(Math.max(0, ...visible.map((l) => l.chipLabel?.length ?? 0)) * LABEL_CHAR_W) + 16);
 
   // Mobile: the chart scrolls horizontally; start at the latest years.
   useEffect(() => {
@@ -104,6 +108,8 @@ export function BrushChart({ years, lines: visible, ariaLabel, caption }: Props)
           chipH,
         );
   const activeX = active === null ? 0 : xOf(active);
+  // Chips sit left of the marker line; in the first years there is no room, so they move to its right.
+  const chipX = activeX - 16 - chipW < 4 ? activeX + 16 : activeX - 16 - chipW;
   const yearChipY = chips.length ? Math.max(HEADER_H + 6, Math.min(...chips.map((c) => c.y)) - 38) : HEADER_H + 6;
 
   return (
@@ -218,22 +224,22 @@ export function BrushChart({ years, lines: visible, ariaLabel, caption }: Props)
               <g>
                 <g filter={`url(#${uid}-shadow)`}>
                   {/* The year chip shares the value chips' right edge, so the year sits right above the numbers. */}
-                  <rect x={activeX - 16 - CHIP_W} y={yearChipY} width={CHIP_W} height={CHIP_H} rx="6" fill="#3c3e4a" />
+                  <rect x={chipX} y={yearChipY} width={chipW} height={CHIP_H} rx="6" fill="#3c3e4a" />
                   {chips.map((c) => (
-                    <rect key={c.id} x={activeX - 16 - CHIP_W} y={c.y} width={CHIP_W} height={chipH} rx="6" fill={c.color} />
+                    <rect key={c.id} x={chipX} y={c.y} width={chipW} height={chipH} rx="6" fill={c.color} />
                   ))}
                 </g>
-                <text x={activeX - 16 - CHIP_W / 2} y={yearChipY + CHIP_H / 2 + 1} fill="#fff" fontSize="16" fontWeight="700" textAnchor="middle" dominantBaseline="middle">
+                <text x={chipX + chipW / 2} y={yearChipY + CHIP_H / 2 + 1} fill="#fff" fontSize="16" fontWeight="700" textAnchor="middle" dominantBaseline="middle">
                   {years[active]}
                 </text>
                 {chips.map((c) => (
                   <g key={c.id} fill="#fff" fontWeight="700" textAnchor="middle" dominantBaseline="middle">
                     {c.label && (
-                      <text x={activeX - 16 - CHIP_W / 2} y={c.y + 12} fontSize="11">
+                      <text x={chipX + chipW / 2} y={c.y + 12} fontSize="11">
                         {c.label}
                       </text>
                     )}
-                    <text x={activeX - 16 - CHIP_W / 2} y={c.label ? c.y + 29 : c.y + chipH / 2 + 1} fontSize="15">
+                    <text x={chipX + chipW / 2} y={c.label ? c.y + 29 : c.y + chipH / 2 + 1} fontSize="15">
                       {c.value.toFixed(1)}%
                     </text>
                   </g>

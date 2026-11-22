@@ -25,7 +25,8 @@ describe("placeLines", () => {
   it("gives one line per place, or a solid girls + dashed boys pair in the comparison view", () => {
     expect(placeLines(places, [2023, 2024], "math", "all")).toHaveLength(1);
     const cmp = placeLines(places, [2023, 2024], "math", "compare");
-    expect(cmp.map((l) => [l.dashed, l.chipLabel])).toEqual([[false, "תלמידות"], [true, "תלמידים"]]);
+    expect(cmp.map((l) => [l.dashed, l.chipLabel])).toEqual([[false, "A · תלמידות"], [true, "A · תלמידים"]]);
+    expect(placeLines(places, [2023, 2024], "math", "all")[0].chipLabel).toBe("A");
     expect(cmp[0].points).toEqual([12, 20]); // girls: 6/50, 10/50
     expect(cmp[1].points).toEqual([8, 20]); // boys: 4/50, 10/50
   });

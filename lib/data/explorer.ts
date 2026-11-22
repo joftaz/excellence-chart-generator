@@ -65,7 +65,8 @@ export function placeLines(places: Place[], years: number[], subject: Subject, v
         label: compare ? `${p.label}, ${GENDER_LABEL[g]}` : p.label,
         color: p.color,
         dashed: compare && g === "boys",
-        chipLabel: compare ? GENDER_LABEL[g] : undefined,
+        // The tooltip names the place (and the group in the comparison view)
+        chipLabel: compare ? `${p.label} · ${GENDER_LABEL[g]}` : p.label,
         points: years.map((y) => byYear.get(y) ?? null),
       };
     }),
