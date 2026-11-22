@@ -180,8 +180,7 @@ export function Explorer({ authorities, districts, initialSelected, initial }: P
         </p>
       )}
 
-      {/* Same 1190px as the chart on the authority page, so the two charts match */}
-      <div className="mt-8 lg:w-[1190px]">
+      <div className="mt-8">
         {lines.length ? (
           <BrushChart
             years={years}
