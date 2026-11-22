@@ -9,3 +9,4 @@ worktrees/
 .next/
 next-env.d.ts
 *.tsbuildinfo
+plan.md
