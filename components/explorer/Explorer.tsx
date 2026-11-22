@@ -1,0 +1,197 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { AuthorityPicker } from "./AuthorityPicker";
+import { BrushChart } from "@/components/chart/BrushChart";
+import { Check } from "@/components/chart/Check";
+import {
+  AUTHORITY_COLORS,
+  DISTRICT_COLORS,
+  FALLBACK_COLOR,
+  GENDER_VIEWS,
+  MAX_AUTHORITIES,
+  SUBJECT_OPTIONS,
+  placeLines,
+  toQuery,
+  yearsOf,
+  type ExplorerState,
+  type ExplorerTab,
+  type GenderView,
+  type Place,
+} from "@/lib/data/explorer";
+import { explorerCsv } from "@/lib/data/explorer-csv";
+import type { AuthorityRows } from "@/lib/data/queries";
+import type { Subject, YearCounts } from "@/lib/data/metrics";
+import type { Searchable } from "@/lib/search";
+
+type Props = {
+  authorities: Searchable[];
+  districts: Record<string, YearCounts[]>;
+  /** Rows of the authorities in the URL, already loaded by the server */
+  initialSelected: AuthorityRows[];
+  initial: ExplorerState;
+};
+
+const selectClass = "h-[50px] min-w-[150px] rounded-[10px] border-2 border-black bg-white px-3 text-[18px] text-ink";
+
+export function Explorer({ authorities, districts, initialSelected, initial }: Props) {
+  const [tab, setTab] = useState<ExplorerTab>(initial.tab);
+  const [subject, setSubject] = useState<Subject>(initial.subject);
+  const [view, setView] = useState<GenderView>(initial.view);
+  const [hidden, setHidden] = useState<string[]>(initial.hidden);
+  // Chosen authorities, in pick order (it fixes the line colours); a slot is null while empty.
+  const [selected, setSelected] = useState<(AuthorityRows | null)[]>(() =>
+    Array.from({ length: MAX_AUTHORITIES }, (_, i) => initialSelected[i] ?? null),
+  );
+  const [failed, setFailed] = useState(false);
+
+  const codes = selected.flatMap((s) => (s ? [s.code] : []));
+
+  // Keep the address bar in sync, so the view can be shared (no navigation, no server round trip).
+  useEffect(() => {
+    window.history.replaceState(null, "", `/explorer${toQuery({ tab, subject, view, codes, hidden })}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, subject, view, hidden, codes.join(",")]);
+
+  async function pick(slot: number, item: Searchable | null) {
+    setFailed(false);
+    if (!item) return setSelected((prev) => prev.map((s, i) => (i === slot ? null : s)));
+    try {
+      const res = await fetch(`/api/explorer/authorities?codes=${item.code}`);
+      const [data] = (await res.json()) as AuthorityRows[];
+      if (!res.ok || !data) throw new Error("no data");
+      setSelected((prev) => prev.map((s, i) => (i === slot ? data : s)));
+    } catch {
+      setFailed(true);
+    }
+  }
+
+  const districtNames = Object.keys(districts);
+  const places = useMemo<Place[]>(() => {
+    if (tab === "district") {
+      return districtNames
+        .filter((d) => !hidden.includes(d))
+        .map((d) => ({ key: d, label: d, color: DISTRICT_COLORS[d] ?? FALLBACK_COLOR, rows: districts[d] }));
+    }
+    return selected.flatMap((s, i) => (s ? [{ key: String(s.code), label: s.name, color: AUTHORITY_COLORS[i], rows: s.rows }] : []));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, districts, hidden, selected]);
+
+  const years = useMemo(() => yearsOf(places), [places]);
+  const lines = useMemo(() => placeLines(places, years, subject, view), [places, years, subject, view]);
+  const subjectLabel = SUBJECT_OPTIONS.find((s) => s.id === subject)!.label;
+
+  function download() {
+    const blob = new Blob([explorerCsv(places, years, subject, view)], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `explorer-${tab}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  return (
+    <div>
+      <div className="flex flex-col items-center gap-4 lg:relative lg:h-[50px] lg:flex-row lg:justify-center">
+        <div role="tablist" aria-label="סוג ההשוואה" className="flex overflow-hidden rounded-[6px] border border-gray-4">
+          {(
+            [
+              ["district", "מחוז חינוכי"],
+              ["authority", "רשות מקומית"],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              role="tab"
+              type="button"
+              aria-selected={tab === id}
+              onClick={() => setTab(id)}
+              className={`h-[44px] min-w-[160px] px-5 font-display text-[22px] font-normal tracking-normal ${tab === id ? "bg-charcoal text-white" : "bg-white text-ink"}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={download}
+          disabled={!lines.length}
+          className="flex h-[41px] w-[138px] items-center justify-center rounded-[9px] border border-gray-4 bg-white text-[18px] text-gray-text disabled:opacity-50 lg:absolute lg:start-0"
+        >
+          הורדת נתונים
+        </button>
+      </div>
+
+      <div className="mt-8 flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:gap-5">
+        <label>
+          <span className="sr-only">מקצוע</span>
+          <select value={subject} onChange={(e) => setSubject(e.target.value as Subject)} className={`${selectClass} w-full lg:w-auto`}>
+            {SUBJECT_OPTIONS.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span className="sr-only">פילוח לפי מגדר</span>
+          <select value={view} onChange={(e) => setView(e.target.value as GenderView)} className={`${selectClass} w-full lg:w-auto`}>
+            {GENDER_VIEWS.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.label}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        {tab === "authority" &&
+          selected.map((s, i) => (
+            <AuthorityPicker
+              key={i}
+              items={authorities}
+              value={s ? { code: s.code, name: s.name } : null}
+              color={AUTHORITY_COLORS[i]}
+              taken={codes.filter((c) => c !== s?.code)}
+              placeholder={i === 0 ? "בחר רשות להשוואה" : "הוספת רשות להשוואה"}
+              onChange={(item) => void pick(i, item)}
+            />
+          ))}
+
+        {tab === "district" && (
+          <fieldset className="flex flex-wrap gap-x-6 gap-y-3 lg:mr-2">
+            <legend className="sr-only">מחוזות להצגה</legend>
+            {districtNames.map((d) => (
+              <Check
+                key={d}
+                checked={!hidden.includes(d)}
+                onChange={(v) => setHidden((prev) => (v ? prev.filter((x) => x !== d) : [...prev, d]))}
+                color={DISTRICT_COLORS[d] ?? FALLBACK_COLOR}
+                label={d}
+                display
+              />
+            ))}
+          </fieldset>
+        )}
+      </div>
+
+      {failed && (
+        <p role="alert" className="mt-4 text-[18px] text-[#b42318]">
+          לא הצלחנו לטעון את נתוני הרשות. נסו שוב.
+        </p>
+      )}
+
+      <div className="mt-8">
+        {lines.length ? (
+          <BrushChart
+            years={years}
+            lines={lines}
+            ariaLabel={`גרף השוואת ${tab === "district" ? "מחוזות" : "רשויות"}: ${subjectLabel}`}
+            caption={`שיעור הזכאים, ${subjectLabel}`}
+          />
+        ) : (
+          <p className="py-24 text-center text-[24px]">{tab === "authority" ? "בחרו רשות אחת או יותר כדי להשוות" : "בחרו מחוז אחד או יותר"}</p>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -14,7 +14,7 @@ const POTENTIAL = [
   { key: "pEnglish4", label: "פוטנציאל: ללא 5 יח״ל אנגלית" },
 ] as const;
 
-const cell = (v: number | string | null | undefined): string => {
+export const cell = (v: number | string | null | undefined): string => {
   if (v === null || v === undefined) return "";
   const s = typeof v === "number" ? String(Math.round(v * 10) / 10) : v;
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
