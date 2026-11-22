@@ -10,3 +10,6 @@ worktrees/
 next-env.d.ts
 *.tsbuildinfo
 plan.md
+
+# Written by `next dev` when it detects an AI agent; generic Next.js notes, the project instructions are in CLAUDE.md
+AGENTS.md

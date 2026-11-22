@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Rubik } from "next/font/google";
+import { Fredoka } from "next/font/google";
 import localFont from "next/font/local";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { Header } from "@/components/Header";
@@ -7,9 +7,8 @@ import { Footer } from "@/components/Footer";
 import { SITE_NAME } from "@/lib/site";
 import "./globals.css";
 
-// Body: Inter SemiBold (Figma). Inter has no Hebrew glyphs, so Rubik covers them.
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", weight: "600", display: "swap" });
-const rubik = Rubik({ subsets: ["hebrew", "latin"], variable: "--font-rubik", weight: "600", display: "swap" });
+// Body and sub-headings: Fredoka (Google Fonts, has Hebrew glyphs) per the designer's 22.11 note.
+const fredoka = Fredoka({ subsets: ["hebrew", "latin"], variable: "--font-fredoka", weight: ["400", "500", "600"], display: "swap" });
 const rubikDirt = localFont({
   src: "./fonts/RubikDirt-Regular.ttf",
   variable: "--font-rubik-dirt",
@@ -25,7 +24,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="he" dir="rtl" className={`${inter.variable} ${rubik.variable} ${rubikDirt.variable}`}>
+    <html lang="he" dir="rtl" className={`${fredoka.variable} ${rubikDirt.variable}`}>
       <body className="min-h-screen bg-white antialiased">
         <Header />
         <main>{children}</main>

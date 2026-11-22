@@ -11,7 +11,7 @@ import { latestYears } from "@/lib/data/metrics";
 import { AUTHORITY_PAGE_CARDS } from "@/lib/site";
 
 const pillButton =
-  "flex h-[60px] items-center justify-center whitespace-nowrap rounded-[61px] border-2 border-royal bg-charcoal px-2 text-center font-display text-[24px] font-normal tracking-normal text-white";
+  "flex h-[60px] items-center justify-center whitespace-nowrap rounded-[61px] border-2 border-black bg-charcoal px-2 text-center font-display text-[24px] font-normal tracking-normal text-white";
 
 export function AuthorityView({ data }: { data: AuthorityData }) {
   const { authority, rows, latestYear } = data;
@@ -66,8 +66,8 @@ export function AuthorityView({ data }: { data: AuthorityData }) {
         </div>
       </section>
 
-      <GirlsSection row={currentRow} maxGirls={data.maxGirlsEligible} yearsLabel={yearsLabel} />
-      <PotentialSection row={currentRow} maxTotal={data.maxPotentialTotal} />
+      <GirlsSection row={currentRow} yearsLabel={yearsLabel} />
+      <PotentialSection row={currentRow} />
       <SummarySection cards={AUTHORITY_PAGE_CARDS} tall />
     </>
   );
