@@ -10,6 +10,7 @@ Vercel builds from GitHub `main`. Environment variables (Project â†’ Settings â†
 | `DATABASE_SSL` | `true` |
 | `DATABASE_POOL_MAX` | `3` |
 | `NEXT_PUBLIC_GA_ID` | optional, GA4 measurement ID |
+| `NEXT_PUBLIC_RANKING_IMAGES_BASE_URL` | optional, where the summary graphs are hosted (default `/rankings`, i.e. `public/rankings`; point at S3/CDN later). Build-time. |
 
 Load the schema and data from any machine that can reach the database:
 
