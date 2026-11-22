@@ -11,6 +11,10 @@ describe("ranking images", () => {
     }
   });
 
+  it("has the all-graphs zip", () => {
+    expect(existsSync(join(process.cwd(), "public/rankings/all-graphs.zip"))).toBe(true);
+  });
+
   it("has one image per summary card, in card order", () => {
     expect(SUMMARY_CARDS.map((c) => rankingIndexForIcon(c.icon))).toEqual(SUMMARY_CARDS.map((_, i) => i));
   });

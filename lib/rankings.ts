@@ -25,3 +25,4 @@ export const rankingDownloadUrl = (slug: string) => `${BASE_URL}/${slug}.png`;
 
 /** Index of the card's image in RANKING_IMAGES (cards use `card-<slug>` icons). */
 export const rankingIndexForIcon = (icon: string) => RANKING_IMAGES.findIndex((r) => `card-${r.slug}` === icon);
+export const rankingsZipUrl = () => `${BASE_URL}/all-graphs.zip`;
