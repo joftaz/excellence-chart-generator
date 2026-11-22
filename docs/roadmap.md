@@ -1,11 +1,11 @@
-# Plan
+# Roadmap
 
 Goal: public website "מדד בגרות הייטק" (Cities of Excellence / הסדנא לידע ציבורי) — home, rankings, per-authority pages with dynamic charts, explorer, static pages, admin. Architecture and stack: `docs/architecture.md`. Original chart brief: `docs/brief.md` (the 2025 PoC in `reference/poc-2025/` is reference only).
 
 Design: Figma copy `WaQXJFPv5TMq24nKUfUCZ8`, frame "מעודכן 19.11" (original file `UQrKhc3Ztu3EVzmu7KJY4m` is not readable by the MCP).
 Data: Google Drive xlsx, tab `2014 - 2024` (authorities × years) — same format for 2015–2025 later.
 
-Each phase: plan → questions → review → development + usability + Figma reference test → manual test.
+Each phase: plan (`docs/phase-N-plan.md`) → questions to Yoni → his review → development + usability test + Figma reference test → his manual test. Do not start building before the answers. (Per-feature `plan.md` files from /plan-feature are scratch and gitignored; this roadmap is the tracked one.)
 
 1. [~] Architecture + tech stack — docs/architecture.md, all questions answered, awaiting Yoni's review
 2. [x] Frontend shell: header, footer, home with static charts (frame 49805/49806) — manual test pending
