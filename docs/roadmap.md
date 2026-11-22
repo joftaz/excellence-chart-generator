@@ -11,7 +11,7 @@ Each phase: plan (`docs/phase-N-plan.md`) → questions to Yoni → his review �
 2. [x] Frontend shell: header, footer, home with static charts (frame 49805/49806) — manual test pending
 3. [~] Authority page + search (frame 49810) — built (data import, search, page, chart, CSV); open: English potential 2024 data, manual test
 4. [ ] Explorer (frames 49807, 49808)
-5. [ ] Static ranking images + image hosting
+5. [~] Static ranking images + image hosting — viewer built (home + authority cards open a carousel; PNGs in public/rankings, base URL via NEXT_PUBLIC_RANKING_IMAGES_BASE_URL); manual test pending
 6. [ ] Additional pages (about, accessibility, …)
 7. [ ] Accessibility scan (WCAG AA)
 8. [ ] Admin: image + yearly data upload
