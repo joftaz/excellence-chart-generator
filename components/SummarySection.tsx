@@ -1,4 +1,5 @@
 import { SummaryCards } from "./SummaryCards";
+import { rankingsZipUrl } from "@/lib/rankings";
 import type { SummaryCard } from "@/lib/site";
 
 const pillButton =
@@ -18,7 +19,7 @@ export function SummarySection({ cards, fullReportButton = false, tall = false }
 
         <div className="flex w-full flex-col items-center gap-[25px]">
           <SummaryCards cards={cards} />
-          <a href="#" className="flex h-[41px] w-[153px] items-center justify-center rounded-[9px] border border-gray-4 bg-white text-[18px] leading-8 text-gray-text">
+          <a href={rankingsZipUrl()} download="graphs.zip" className="flex h-[41px] w-[153px] items-center justify-center rounded-[9px] border border-gray-4 bg-white text-[18px] leading-8 text-gray-text">
             הורדת הגרפים
           </a>
           {fullReportButton && (
