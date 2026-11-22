@@ -1,17 +1,23 @@
 import type { AuthorityYearRow } from "@/db/schema";
+import { InfoTip } from "./InfoTip";
 
-const ROWS = [
-  { key: "p550", label: "ללא פיזיקה/מדמ״ח" },
+// Placeholder copy from Figma until the final explanation arrives.
+const INFO_PLACEHOLDER = "הסבר הולך לכאן עם כל המידע הרלוונטי וכוליי שירצו להכניס עד 4-5 שורות";
+
+const ROWS: { key: "p550" | "p554" | "pEnglish4"; label: string; info?: string }[] = [
+  { key: "p550", label: "ללא פיזיקה/מדמ״ח", info: INFO_PLACEHOLDER },
   { key: "p554", label: "ללא 5 יח״ל מתמטיקה" },
   { key: "pEnglish4", label: "ללא 5 יח״ל אנגלית" },
-] as const;
+];
 
 // Placeholder copy from Figma until the final text arrives.
 const INTRO_LEAD = "משפט פתיחה על הפרויקט מה ניתן לעשות בממשק וכוליי הולך לכאן בכמה שורות";
 const INTRO_BODY =
   "לורם איפסום דולור סיט אמט, קונסקטורר אדיפיסינג אלית הועניב היושב כאנה ניצאחו נמרגי שהכים תוק, הדש שנרא התידם הכייר וק. קוואזי במר מודוף, פרקנט בראיט ולחת צורק מונחף, בגורמי מגמש.";
 
-export function PotentialSection({ row, maxTotal }: { row: AuthorityYearRow | undefined; maxTotal: number }) {
+export function PotentialSection({ row }: { row: AuthorityYearRow | undefined }) {
+  // Bars are scaled to this authority's own largest total (=100%), so small authorities still fill the container.
+  const maxTotal = Math.max(0, ...ROWS.map(({ key }) => row?.[key] ?? 0));
   return (
     <section className="px-5 pb-16 pt-14 lg:pb-[140px] lg:pt-[73px]">
       <div className="mx-auto max-w-[1176px] text-center">
@@ -33,18 +39,19 @@ export function PotentialSection({ row, maxTotal }: { row: AuthorityYearRow | un
             <span className="w-[44px] shrink-0 whitespace-nowrap lg:ms-[13px] lg:w-[48px]">סה״כ</span>
           </div>
           <ul className="flex flex-col gap-[28px] lg:gap-[33px]">
-            {ROWS.map(({ key, label }) => {
+            {ROWS.map(({ key, label, info }) => {
               const total = row?.[key] ?? null;
               const girls = row?.[`${key}Girls`] ?? null;
               const barPct = total !== null && maxTotal > 0 ? (total / maxTotal) * 100 : 0;
               const girlsPct = total && girls !== null ? (girls / total) * 100 : 0;
               return (
                 <li key={key} className="flex flex-wrap items-center gap-x-2 gap-y-1 lg:flex-nowrap lg:gap-0">
-                  <span className="w-full text-[20px] leading-8 lg:w-[236px] lg:whitespace-nowrap lg:text-end lg:text-[26px]" dir="rtl">
+                  <span className="flex w-full items-center gap-2 text-[20px] leading-8 lg:w-[236px] lg:justify-end lg:whitespace-nowrap lg:text-[26px]" dir="rtl">
                     {label}
+                    {info && <InfoTip title={label}>{info}</InfoTip>}
                   </span>
-                  <span className="w-[52px] shrink-0 text-end text-[20px] font-bold text-[#830b5f] lg:w-[53px] lg:pe-[5px] lg:text-[20px]">{girls ?? "—"}</span>
-                  <span className="w-[44px] shrink-0 text-[20px] font-bold text-[#333] lg:ms-[13px] lg:w-[48px] lg:text-[20px]">{total ?? "—"}</span>
+                  <span className="w-[52px] shrink-0 text-end text-[20px] font-bold tabular-nums text-[#830b5f] lg:w-[53px] lg:pe-[5px] lg:text-[20px]">{girls ?? "—"}</span>
+                  <span className="w-[44px] shrink-0 text-end text-[20px] font-bold tabular-nums text-[#333] lg:ms-[13px] lg:w-[48px] lg:text-[20px]">{total ?? "—"}</span>
                   <div
                     className="h-[30px] min-w-0 flex-1 lg:ms-[3px]"
                     role="img"

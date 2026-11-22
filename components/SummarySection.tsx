@@ -3,7 +3,7 @@ import { rankingsZipUrl } from "@/lib/rankings";
 import type { SummaryCard } from "@/lib/site";
 
 const pillButton =
-  "flex h-[60px] items-center justify-center whitespace-nowrap rounded-[61px] border-2 border-royal bg-charcoal px-2 text-center font-display text-[24px] font-normal tracking-normal text-white";
+  "flex h-[60px] items-center justify-center whitespace-nowrap rounded-[61px] border-2 border-black bg-charcoal px-2 text-center font-display text-[24px] font-normal tracking-normal text-white";
 
 // Placeholder copy from Figma.
 const INTRO_LEAD = "משפט פתיחה על הפרויקט מה ניתן לעשות בממשק וכוליי הולך לכאן בכמה שורות";

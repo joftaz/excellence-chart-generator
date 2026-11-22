@@ -14,28 +14,46 @@ const W = 1190;
 const H = 656;
 const HEADER_H = 42;
 const AXIS_Y = 649;
-const PX_PER_PCT = 13.49;
+/** Height reserved for the plotted area below the year header's chip row (the old fixed 0-40% scale). */
+const PLOT_H = 540;
 const FIRST_X = 119;
 const STEP = 94.6;
 const CHIP_W = 64;
 const CHIP_H = 28;
+/** Comparison chips carry a small gender label above the value. */
+const CHIP_H_LABELED = 40;
 
-const yOf = (pct: number) => AXIS_Y - pct * PX_PER_PCT;
+type View = "all" | "girls" | "boys" | "compare";
+const VIEWS: { id: View; label: string }[] = [
+  { id: "all", label: "כלל הזכאים" },
+  { id: "girls", label: "תלמידות בלבד" },
+  { id: "boys", label: "תלמידים בלבד" },
+  { id: "compare", label: "גרף השוואתי" },
+];
+const GENDER_LABEL: Partial<Record<Gender, string>> = { girls: "תלמידות", boys: "תלמידים" };
+
 const xOf = (i: number) => FIRST_X + STEP * i;
 
 type Props = { rows: YearCounts[]; authorityName: string };
 
-type Chip = { id: Subject; color: string; value: number; pointY: number; y: number };
+type Line = { key: string; subject: Subject; label: string; color: string; gender: Gender; dashed: boolean; points: (number | null)[] };
+type Chip = { id: string; color: string; value: number; label?: string; pointY: number; y: number };
 
-function spreadChips(chips: Omit<Chip, "y">[]): Chip[] {
+function spreadChips(chips: Omit<Chip, "y">[], h: number): Chip[] {
   // Keep value chips from overlapping: walk top-down, pushing each below the previous one.
   const sorted = [...chips].sort((a, b) => a.pointY - b.pointY);
   const out: Chip[] = [];
   let floor = HEADER_H + 40;
   for (const chip of sorted) {
-    const y = Math.max(chip.pointY - CHIP_H / 2, floor);
+    const y = Math.max(chip.pointY - h / 2, floor);
     out.push({ ...chip, y });
-    floor = y + CHIP_H + 4;
+    floor = y + h + 4;
+  }
+  // Low values would push the lowest chips past the axis (and out of the frame): pull them back up.
+  let ceiling = AXIS_Y - 6 - h;
+  for (let i = out.length - 1; i >= 0; i--) {
+    out[i].y = Math.min(out[i].y, ceiling);
+    ceiling = out[i].y - h - 4;
   }
   return out;
 }
@@ -44,23 +62,31 @@ export function LineChart({ rows, authorityName }: Props) {
   const uid = useId().replace(/:/g, "");
   const scroller = useRef<HTMLDivElement>(null);
   const [subjects, setSubjects] = useState<Record<Subject, boolean>>({ math: true, tech: true, physics: true, cs: true });
-  const [boys, setBoys] = useState(true);
-  const [girls, setGirls] = useState(true);
+  const [view, setView] = useState<View>("all");
   const [active, setActive] = useState<number | null>(null);
 
-  const gender: Gender = boys && !girls ? "boys" : girls && !boys ? "girls" : "all";
   const years = useMemo(() => latestYears(rows, YEARS_SHOWN), [rows]);
   const lastIndex = years.length - 1;
 
-  const data = useMemo(
-    () =>
-      SUBJECTS.map((s) => {
-        const byYear = new Map(series(rows, s.id, gender).map((p) => [p.year, p.value]));
-        return { ...s, points: years.map((y) => byYear.get(y) ?? null) };
+  // Comparison view: one solid (girls) and one dashed (boys) line per chosen subject.
+  const lines = useMemo<Line[]>(() => {
+    const genders: Gender[] = view === "compare" ? ["girls", "boys"] : [view];
+    return SUBJECTS.flatMap((s) =>
+      genders.map((g) => {
+        const byYear = new Map(series(rows, s.id, g).map((p) => [p.year, p.value]));
+        return { key: `${s.id}-${g}`, subject: s.id, label: s.label, color: s.color, gender: g, dashed: view === "compare" && g === "boys", points: years.map((y) => byYear.get(y) ?? null) };
       }),
-    [rows, years, gender],
-  );
-  const visible = data.filter((s) => subjects[s.id]);
+    );
+  }, [rows, years, view]);
+  const visible = lines.filter((l) => subjects[l.subject]);
+
+  // The value axis fits the data (min 10%) so low-data authorities fill the chart and high ones stay inside it.
+  const maxValue = Math.max(0, ...visible.flatMap((l) => l.points.filter((v): v is number => v !== null)));
+  const top = Math.min(100, Math.max(10, Math.ceil((maxValue + 2) / 5) * 5));
+  const tickStep = top > 50 ? 10 : 5;
+  const ticks = Array.from({ length: top / tickStep + 1 }, (_, i) => i * tickStep);
+  const yOf = (pct: number) => AXIS_Y - pct * (PLOT_H / top);
+  const chipH = view === "compare" ? CHIP_H_LABELED : CHIP_H;
 
   // Mobile: the chart scrolls horizontally; start at the latest years.
   useEffect(() => {
@@ -85,17 +111,32 @@ export function LineChart({ rows, authorityName }: Props) {
     active === null
       ? []
       : spreadChips(
-          visible.flatMap((s) => {
-            const v = s.points[active];
-            return v === null ? [] : [{ id: s.id, color: s.color, value: v, pointY: yOf(v) }];
+          visible.flatMap((l) => {
+            const v = l.points[active];
+            return v === null ? [] : [{ id: l.key, color: l.color, value: v, label: view === "compare" ? GENDER_LABEL[l.gender] : undefined, pointY: yOf(v) }];
           }),
+          chipH,
         );
   const activeX = active === null ? 0 : xOf(active);
   const yearChipY = chips.length ? Math.max(HEADER_H + 6, Math.min(...chips.map((c) => c.y)) - 38) : HEADER_H + 6;
 
   return (
     <div className="lg:w-[1190px]">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-8">
+        <label className="flex shrink-0 items-center">
+          <span className="sr-only">פילוח לפי מגדר</span>
+          <select
+            value={view}
+            onChange={(e) => setView(e.target.value as View)}
+            className="h-[44px] min-w-[165px] rounded-[10px] border-2 border-black bg-white px-3 text-[18px] text-ink"
+          >
+            {VIEWS.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.label}
+              </option>
+            ))}
+          </select>
+        </label>
         <fieldset className="flex flex-wrap gap-x-8 gap-y-3">
           <legend className="sr-only">מקצועות להצגה</legend>
           {SUBJECTS.map((s) => (
@@ -108,11 +149,6 @@ export function LineChart({ rows, authorityName }: Props) {
               display
             />
           ))}
-        </fieldset>
-        <fieldset className="flex gap-8">
-          <legend className="sr-only">פילוח לפי מגדר</legend>
-          <Check checked={girls} onChange={(v) => (v || boys) && setGirls(v)} color="#333333" label="תלמידות" />
-          <Check checked={boys} onChange={(v) => (v || girls) && setBoys(v)} color="#333333" label="תלמידים" />
         </fieldset>
       </div>
 
@@ -156,7 +192,7 @@ export function LineChart({ rows, authorityName }: Props) {
             <line x1={W - 1} x2={W - 1} y1={HEADER_H} y2={AXIS_Y} stroke="#e3dfb0" strokeWidth="2" />
 
             {/* grid + y labels */}
-            {[0, 5, 10, 15, 20, 25, 30, 35, 40].map((v) => (
+            {ticks.map((v) => (
               <g key={v}>
                 {v > 0 && <line x1="0" x2={W} y1={yOf(v)} y2={yOf(v)} stroke="#d7d7d7" strokeWidth="2" strokeDasharray="12 9" />}
                 <text x="0" y={yOf(v) - 8} fill="#b3b3b3" fontSize="24" fontWeight="400" style={{ fontFamily: "var(--font-body)", letterSpacing: 0 }}>
@@ -190,17 +226,18 @@ export function LineChart({ rows, authorityName }: Props) {
             {/* series */}
             <g>
               {visible.map((s, si) => (
-                <g key={s.id} fill={s.color}>
+                <g key={s.key} fill={s.color}>
                   {pairs(s.points).map(([i, a, b]) => {
                     const [x1, y1, x2, y2] = [xOf(i), yOf(a), xOf(i + 1), yOf(b)];
+                    if (s.dashed) return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={s.color} strokeWidth="4" strokeLinecap="round" strokeDasharray="10 9" />;
                     const len = Math.hypot(x2 - x1, y2 - y1);
                     const deg = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
                     const shape = (i + si * 3) % BRUSH_SEGMENTS.length;
-                    return <use key={i} href={`#${uid}-seg${shape}`} transform={`translate(${x1} ${y1}) rotate(${deg}) scale(${len} ${(BRUSH_SCALE * LINE_THICKNESS) / BRUSH_SEGMENT_THICKNESS[shape]})`} />;
+                    return <use key={i} href={`#${uid}-seg${shape}`} transform={`translate(${r(x1)} ${r(y1)}) rotate(${r(deg)}) scale(${r(len)} ${r((BRUSH_SCALE * LINE_THICKNESS) / BRUSH_SEGMENT_THICKNESS[shape])})`} />;
                   })}
                   {s.points.map((v, i) =>
                     v === null ? null : (
-                      <g key={i} transform={`translate(${xOf(i)} ${yOf(v)}) scale(${BRUSH_SCALE})`}>
+                      <g key={i} transform={`translate(${r(xOf(i))} ${r(yOf(v))}) scale(${BRUSH_SCALE})`}>
                         <ellipse rx="2.8" ry="3" fill="#fff" />
                         <use href={`#${uid}-mk${(i + si * 4) % BRUSH_MARKERS.length}`} />
                       </g>
@@ -214,27 +251,26 @@ export function LineChart({ rows, authorityName }: Props) {
             {active !== null && (
               <g>
                 <g filter={`url(#${uid}-shadow)`}>
-                  <rect x={activeX - 27} y={yearChipY} width="54" height={CHIP_H} rx="6" fill="#3c3e4a" />
+                  {/* The year chip shares the value chips' right edge, so the year sits right above the numbers. */}
+                  <rect x={activeX - 16 - CHIP_W} y={yearChipY} width={CHIP_W} height={CHIP_H} rx="6" fill="#3c3e4a" />
                   {chips.map((c) => (
-                    <rect key={c.id} x={activeX - 16 - CHIP_W} y={c.y} width={CHIP_W} height={CHIP_H} rx="6" fill={c.color} />
+                    <rect key={c.id} x={activeX - 16 - CHIP_W} y={c.y} width={CHIP_W} height={chipH} rx="6" fill={c.color} />
                   ))}
                 </g>
-                <text x={activeX} y={yearChipY + CHIP_H / 2 + 1} fill="#fff" fontSize="16" fontWeight="700" textAnchor="middle" dominantBaseline="middle">
+                <text x={activeX - 16 - CHIP_W / 2} y={yearChipY + CHIP_H / 2 + 1} fill="#fff" fontSize="16" fontWeight="700" textAnchor="middle" dominantBaseline="middle">
                   {years[active]}
                 </text>
                 {chips.map((c) => (
-                  <text
-                    key={c.id}
-                    x={activeX - 16 - CHIP_W / 2}
-                    y={c.y + CHIP_H / 2 + 1}
-                    fill="#fff"
-                    fontSize="15"
-                    fontWeight="700"
-                    textAnchor="middle"
-                    dominantBaseline="middle"
-                  >
-                    {c.value.toFixed(1)}%
-                  </text>
+                  <g key={c.id} fill="#fff" fontWeight="700" textAnchor="middle" dominantBaseline="middle">
+                    {c.label && (
+                      <text x={activeX - 16 - CHIP_W / 2} y={c.y + 12} fontSize="11">
+                        {c.label}
+                      </text>
+                    )}
+                    <text x={activeX - 16 - CHIP_W / 2} y={c.label ? c.y + 29 : c.y + chipH / 2 + 1} fontSize="15">
+                      {c.value.toFixed(1)}%
+                    </text>
+                  </g>
                 ))}
               </g>
             )}
@@ -249,7 +285,7 @@ export function LineChart({ rows, authorityName }: Props) {
           <tr>
             <th>שנה</th>
             {visible.map((s) => (
-              <th key={s.id}>{s.label}</th>
+              <th key={s.key}>{view === "compare" ? `${s.label}, ${GENDER_LABEL[s.gender]}` : s.label}</th>
             ))}
           </tr>
         </thead>
@@ -258,7 +294,7 @@ export function LineChart({ rows, authorityName }: Props) {
             <tr key={y}>
               <th>{y}</th>
               {visible.map((s) => (
-                <td key={s.id}>{s.points[i] === null ? "אין נתונים" : `${s.points[i]!.toFixed(1)}%`}</td>
+                <td key={s.key}>{s.points[i] === null ? "אין נתונים" : `${s.points[i]!.toFixed(1)}%`}</td>
               ))}
             </tr>
           ))}
@@ -267,6 +303,9 @@ export function LineChart({ rows, authorityName }: Props) {
     </div>
   );
 }
+
+/** Rounded so server and browser render identical attribute strings (no hydration mismatch). */
+const r = (n: number) => Math.round(n * 1000) / 1000;
 
 /** Consecutive pairs of known values as [index of first, first, second]; a missing year breaks the line. */
 function pairs(points: (number | null)[]): [number, number, number][] {

@@ -15,9 +15,11 @@ function Pie({ pct, color }: { pct: number | null; color: string }) {
   );
 }
 
-type Props = { row: AuthorityYearRow | undefined; maxGirls: number; yearsLabel: string };
+type Props = { row: AuthorityYearRow | undefined; yearsLabel: string };
 
-export function GirlsSection({ row, maxGirls, yearsLabel }: Props) {
+export function GirlsSection({ row, yearsLabel }: Props) {
+  // Bars are scaled to this authority's own largest value (=100%), so small authorities still fill the container.
+  const maxGirls = Math.max(0, ...SUBJECTS.map((s) => row?.[`${SUBJECT_KEY[s.id]}Girls`] ?? 0));
   return (
     <section className="bg-[#faf6f9] px-5 py-14 lg:pb-[86px] lg:pt-[73px]">
       <div className="mx-auto max-w-[1117px] text-center">
@@ -40,14 +42,14 @@ export function GirlsSection({ row, maxGirls, yearsLabel }: Props) {
                 >
                   {s.label}
                 </span>
-                <span className="w-[52px] shrink-0 text-[16px] font-bold lg:w-[58px] lg:text-[20px]" style={{ color: s.strong }}>
+                <span className="w-[52px] shrink-0 text-end text-[16px] font-bold tabular-nums lg:w-[58px] lg:text-[20px]" style={{ color: s.strong }}>
                   {share === null ? "—" : `${share.toFixed(1)}%`}
                 </span>
                 <Pie pct={share} color={s.strong} />
                 <div className="flex min-w-0 flex-1 items-center lg:-ms-[6px]" role="img" aria-label={`${s.label}: ${girls ?? "אין נתונים"} זכאיות`}>
                   {/* Bar length is relative to the largest authority; the count sits right after the bar. */}
                   <div className="h-5" style={{ width: `calc((100% - 90px) * ${ratio})`, minWidth: girls ? 3 : 0, background: "#830b5f" }} />
-                  <span className="ms-4 text-[18px] font-bold text-[#830b5f] lg:text-[22px]">{girls ?? "—"}</span>
+                  <span className="ms-4 text-[18px] font-bold tabular-nums text-[#830b5f] lg:text-[22px]">{girls ?? "—"}</span>
                 </div>
               </li>
             );

@@ -10,7 +10,7 @@ const INTRO_BODY =
   "לורם איפסום דולור סיט אמט, קונסקטורר אדיפיסינג אלית הועניב היושב כאנה ניצאחו נמרגי שהכים תוק, הדש שנרא התידם הכייר וק. קוואזי במר מודוף, פרקנט בראיט ולחת צורק מונחף, בגורמי מגמש.";
 
 const pillButton =
-  "flex h-[60px] items-center justify-center rounded-[61px] border-2 border-royal bg-charcoal whitespace-nowrap px-2 text-center font-display text-[24px] font-normal tracking-normal text-white";
+  "flex h-[60px] items-center justify-center rounded-[61px] border-2 border-black bg-charcoal whitespace-nowrap px-2 text-center font-display text-[24px] font-normal tracking-normal text-white";
 
 export default function HomePage() {
   return (
