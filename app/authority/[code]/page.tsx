@@ -13,7 +13,7 @@ const parseCode = (code: string) => (/^\d+$/.test(code) ? Number(code) : null);
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const code = parseCode((await params).code);
   const data = code === null ? null : await getAuthorityData(code);
-  return { title: data ? `${data.authority.name} — מדד בגרות הייטק` : "מדד בגרות הייטק" };
+  return { title: data ? `${data.authority.name} - מדד בגרות הייטק` : "מדד בגרות הייטק" };
 }
 
 export default async function AuthorityPage({ params }: Props) {

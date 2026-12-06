@@ -1,7 +1,7 @@
 import { asc, eq, inArray } from "drizzle-orm";
 import { authority, authorityYear, districtYear, type AuthorityRow, type AuthorityYearRow } from "@/db/schema";
 import { getDb } from "@/lib/db";
-import type { YearCounts } from "./metrics";
+import { ratePct, type YearCounts } from "./metrics";
 
 export type AuthorityListItem = { code: number; name: string };
 
@@ -66,4 +66,20 @@ export async function getDistrictRows(): Promise<Record<string, YearCounts[]>> {
   const out: Record<string, YearCounts[]> = {};
   for (const { district, ...counts } of rows) (out[district] ??= []).push(counts);
   return out;
+}
+
+/**
+ * The authorities the explorer opens with: the three with the highest high-tech eligibility rate in the latest year
+ * (among those with at least `minLearners` learners, so tiny places do not top the list). To be made editable in the admin.
+ */
+export async function getLeadingAuthorityCodes(count = 3, minLearners = 100): Promise<number[]> {
+  const db = getDb();
+  const all = await db.select().from(authorityYear);
+  const latestYear = max(all.map((r) => r.year));
+  return all
+    .filter((r) => r.year === latestYear && (r.learners ?? 0) >= minLearners)
+    .map((r) => ({ code: r.authorityCode, rate: ratePct(r, "tech", "all") ?? -1 }))
+    .sort((a, b) => b.rate - a.rate)
+    .slice(0, count)
+    .map((r) => r.code);
 }

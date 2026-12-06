@@ -25,8 +25,3 @@ export const SUMMARY_CARDS: SummaryCard[] = [
   { title: "מה הסיכוי של ילדך לעבוד בהייטק?", icon: "card-child-chances", width: 66, height: 67 },
   { title: "שוברות את תקרת הזכוכית", icon: "card-glass-ceiling", width: 180, height: 64 },
 ];
-
-/** Cards shown on the authority page, in visual (RTL) order. */
-export const AUTHORITY_PAGE_CARDS: SummaryCard[] = ["card-potential-by-district", "card-top-20-largest", "card-top-20-leading", "card-child-chances"].map(
-  (icon) => SUMMARY_CARDS.find((c) => c.icon === icon)!,
-);

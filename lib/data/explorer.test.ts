@@ -27,8 +27,9 @@ describe("placeLines", () => {
     const cmp = placeLines(places, [2023, 2024], "math", "compare");
     expect(cmp.map((l) => [l.dashed, l.chipLabel])).toEqual([[false, "A · תלמידות"], [true, "A · תלמידים"]]);
     expect(placeLines(places, [2023, 2024], "math", "all")[0].chipLabel).toBe("A");
-    expect(cmp[0].points).toEqual([12, 20]); // girls: 6/50, 10/50
-    expect(cmp[1].points).toEqual([8, 20]); // boys: 4/50, 10/50
+    // Shares of those who reached math: girls 6/10 and 10/20, boys the rest, so each year adds up to 100%.
+    expect(cmp[0].points).toEqual([60, 50]);
+    expect(cmp[1].points).toEqual([40, 50]);
   });
   it("leaves gaps for years a place does not have", () => {
     const [line] = placeLines(places, [2022, 2023, 2024], "math", "all");

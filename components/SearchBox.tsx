@@ -63,7 +63,7 @@ export function SearchBox({ defaultValue = "", className = "" }: Props) {
     <div className={`relative ${className}`}>
       <div
         role="search"
-        className="flex h-[60px] w-full items-center gap-[15px] rounded-[61px] border-2 border-royal bg-white py-2.5 pe-[8px] ps-[15px]"
+        className="flex h-[60px] w-full items-center gap-[15px] rounded-[61px] border-2 border-black bg-white py-2.5 pe-[8px] ps-[15px]"
       >
         <Image src="/images/search.svg" alt="" width={20} height={20} unoptimized aria-hidden />
         <input

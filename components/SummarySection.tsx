@@ -8,9 +8,9 @@ const pillButton =
 // Placeholder copy from Figma.
 const INTRO_LEAD = "משפט פתיחה על הפרויקט מה ניתן לעשות בממשק וכוליי הולך לכאן בכמה שורות";
 
-export function SummarySection({ cards, fullReportButton = false, tall = false }: { cards?: SummaryCard[]; fullReportButton?: boolean; tall?: boolean }) {
+export function SummarySection({ cards, fullReportButton = false }: { cards?: SummaryCard[]; fullReportButton?: boolean }) {
   return (
-    <section className={`bg-sky px-5 py-16 ${tall ? "lg:pb-[88px] lg:pt-[96px]" : "lg:pb-10 lg:pt-[69px]"}`}>
+    <section className="bg-sky px-5 py-16 lg:pb-10 lg:pt-[69px]">
       <div className="mx-auto flex max-w-[1176px] flex-col items-center gap-[58px] text-center">
         <div className="flex flex-col items-center gap-[17px]">
           <h2 className="font-display text-[32px] font-normal leading-tight tracking-normal text-slate lg:text-[40px]">גרפים מסכמים של דו״ח המצוינות</h2>

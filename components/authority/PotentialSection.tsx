@@ -33,10 +33,10 @@ export function PotentialSection({ row }: { row: AuthorityYearRow | undefined })
           <div className="flex items-end gap-2 pb-1 text-[16px] lg:gap-0 lg:text-[18px]">
             <span className="min-w-0 flex-1 lg:flex-none lg:basis-[236px]" />
             {/* Right-aligned over the girls number; the text may extend to the left, over the empty label column */}
-            <span className="relative h-6 w-[52px] shrink-0 lg:w-[53px]">
+            <span className="relative h-6 w-[52px] shrink-0 lg:w-[120px]">
               <span className="absolute bottom-0 right-0 whitespace-nowrap text-[#830b5f] lg:pe-[5px]">תלמידות</span>
             </span>
-            <span className="w-[44px] shrink-0 whitespace-nowrap lg:ms-[13px] lg:w-[48px]">סה״כ</span>
+            <span className="w-[44px] shrink-0 whitespace-nowrap lg:ms-[40px] lg:w-[90px]">סה״כ</span>
           </div>
           <ul className="flex flex-col gap-[28px] lg:gap-[33px]">
             {ROWS.map(({ key, label, info }) => {
@@ -50,10 +50,10 @@ export function PotentialSection({ row }: { row: AuthorityYearRow | undefined })
                     {label}
                     {info && <InfoTip title={label}>{info}</InfoTip>}
                   </span>
-                  <span className="w-[52px] shrink-0 text-end text-[20px] font-bold tabular-nums text-[#830b5f] lg:w-[53px] lg:pe-[5px] lg:text-[20px]">{girls ?? "—"}</span>
-                  <span className="w-[44px] shrink-0 text-end text-[20px] font-bold tabular-nums text-[#333] lg:ms-[13px] lg:w-[48px] lg:text-[20px]">{total ?? "—"}</span>
+                  <span className="w-[52px] shrink-0 text-end text-[20px] tabular-nums text-[#830b5f] lg:w-[120px] lg:pe-[5px] lg:text-[20px]">{girls ?? "—"}</span>
+                  <span className="w-[44px] shrink-0 text-end text-[20px] tabular-nums text-[#333] lg:ms-[40px] lg:w-[90px] lg:text-[20px]">{total ?? "—"}</span>
                   <div
-                    className="h-[30px] min-w-0 flex-1 lg:ms-[3px]"
+                    className="h-[30px] min-w-0 flex-1 lg:ms-[40px] lg:max-w-[560px]"
                     role="img"
                     aria-label={`${label}: ${total ?? "אין נתונים"} סה״כ, מתוכם ${girls ?? "אין נתונים"} תלמידות`}
                   >
