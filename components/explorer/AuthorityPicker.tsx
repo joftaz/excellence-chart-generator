@@ -69,11 +69,11 @@ export function AuthorityPicker({ items, value, color, taken, placeholder, onCha
           }}
           className="flex h-full min-w-0 flex-1 items-center gap-3 px-3 text-start text-[18px] text-ink"
         >
-          <span aria-hidden className="size-[18px] shrink-0 rounded-full" style={{ background: color }} />
-          <span className={`min-w-0 flex-1 truncate ${value ? "" : "text-gray-text"}`}>{value ? value.name : placeholder}</span>
           <svg aria-hidden viewBox="0 0 12 8" className="size-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6">
             <path d="m1 1.5 5 5 5-5" />
           </svg>
+          <span aria-hidden className="size-[18px] shrink-0 rounded-full" style={{ background: color }} />
+          <span className={`min-w-0 flex-1 truncate ${value ? "" : "text-gray-text"}`}>{value ? value.name : placeholder}</span>
         </button>
         {value && (
           <button type="button" aria-label={`הסרת ${value.name} מההשוואה`} onClick={() => onChange(null)} className="h-full px-3 text-[20px] text-gray-text">

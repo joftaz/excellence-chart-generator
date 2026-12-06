@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AuthorityPicker } from "./AuthorityPicker";
 import { BrushChart } from "@/components/chart/BrushChart";
 import { Check } from "@/components/chart/Check";
+import { Select } from "@/components/chart/Select";
 import {
   AUTHORITY_COLORS,
   DISTRICT_COLORS,
@@ -30,11 +31,15 @@ type Props = {
   /** Rows of the authorities in the URL, already loaded by the server */
   initialSelected: AuthorityRows[];
   initial: ExplorerState;
+  /** True when the address already names authorities: then neither the defaults nor the saved choice apply */
+  urlHadAuthorities: boolean;
 };
 
-const selectClass = "h-[50px] min-w-[150px] rounded-[10px] border-2 border-black bg-white px-3 text-[18px] text-ink";
+const STORAGE_KEY = "explorer:authorities";
 
-export function Explorer({ authorities, districts, initialSelected, initial }: Props) {
+const selectClass = "h-[50px] min-w-[150px]";
+
+export function Explorer({ authorities, districts, initialSelected, initial, urlHadAuthorities }: Props) {
   const [tab, setTab] = useState<ExplorerTab>(initial.tab);
   const [subject, setSubject] = useState<Subject>(initial.subject);
   const [view, setView] = useState<GenderView>(initial.view);
@@ -53,14 +58,42 @@ export function Explorer({ authorities, districts, initialSelected, initial }: P
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, subject, view, hidden, codes.join(",")]);
 
+  // Remember the viewer's last set of authorities (only after they changed it themselves).
+  const remember = (next: (AuthorityRows | null)[]) => {
+    try {
+      localStorage.setItem(STORAGE_KEY, next.flatMap((s) => (s ? [s.code] : [])).join(","));
+    } catch {}
+  };
+
+  // First visit without authorities in the address: show the viewer's last set instead of the defaults.
+  useEffect(() => {
+    if (urlHadAuthorities) return;
+    let saved: number[] = [];
+    try {
+      saved = (localStorage.getItem(STORAGE_KEY) ?? "").split(",").filter((c) => /^\d+$/.test(c)).map(Number).slice(0, MAX_AUTHORITIES);
+    } catch {}
+    if (!saved.length) return;
+    fetch(`/api/explorer/authorities?codes=${saved.join(",")}`)
+      .then((res) => (res.ok ? (res.json() as Promise<AuthorityRows[]>) : []))
+      .then((rows) => rows.length && setSelected(Array.from({ length: MAX_AUTHORITIES }, (_, i) => rows[i] ?? null)))
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   async function pick(slot: number, item: Searchable | null) {
     setFailed(false);
-    if (!item) return setSelected((prev) => prev.map((s, i) => (i === slot ? null : s)));
+    if (!item) {
+      const next = selected.map((s, i) => (i === slot ? null : s));
+      setSelected(next);
+      return remember(next);
+    }
     try {
       const res = await fetch(`/api/explorer/authorities?codes=${item.code}`);
       const [data] = (await res.json()) as AuthorityRows[];
       if (!res.ok || !data) throw new Error("no data");
-      setSelected((prev) => prev.map((s, i) => (i === slot ? data : s)));
+      const next = selected.map((s, i) => (i === slot ? data : s));
+      setSelected(next);
+      remember(next);
     } catch {
       setFailed(true);
     }
@@ -125,23 +158,23 @@ export function Explorer({ authorities, districts, initialSelected, initial }: P
       <div className="mt-8 flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:gap-5">
         <label>
           <span className="sr-only">מקצוע</span>
-          <select value={subject} onChange={(e) => setSubject(e.target.value as Subject)} className={`${selectClass} w-full lg:w-auto`}>
+          <Select value={subject} onChange={(e) => setSubject(e.target.value as Subject)} className={`${selectClass} w-full lg:w-auto`}>
             {SUBJECT_OPTIONS.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.label}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <label>
           <span className="sr-only">פילוח לפי מגדר</span>
-          <select value={view} onChange={(e) => setView(e.target.value as GenderView)} className={`${selectClass} w-full lg:w-auto`}>
+          <Select value={view} onChange={(e) => setView(e.target.value as GenderView)} className={`${selectClass} w-full lg:w-auto`}>
             {GENDER_VIEWS.map((v) => (
               <option key={v.id} value={v.id}>
                 {v.label}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
 
         {tab === "authority" &&
@@ -186,7 +219,7 @@ export function Explorer({ authorities, districts, initialSelected, initial }: P
             years={years}
             lines={lines}
             ariaLabel={`גרף השוואת ${tab === "district" ? "מחוזות" : "רשויות"}: ${subjectLabel}`}
-            caption={`שיעור הזכאים, ${subjectLabel}`}
+            caption={view === "compare" ? `חלקם של תלמידות ותלמידים מבין הזכאים, ${subjectLabel}` : `שיעור הזכאים, ${subjectLabel}`}
           />
         ) : (
           <p className="py-24 text-center text-[24px]">{tab === "authority" ? "בחרו רשות אחת או יותר כדי להשוות" : "בחרו מחוז אחד או יותר"}</p>

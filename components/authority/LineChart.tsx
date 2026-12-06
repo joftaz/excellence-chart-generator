@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { BrushChart, type ChartLine } from "@/components/chart/BrushChart";
 import { Check } from "@/components/chart/Check";
-import { latestYears, series, type Gender, type Subject, type YearCounts } from "@/lib/data/metrics";
+import { Select } from "@/components/chart/Select";
+import { genderShareSeries, latestYears, series, type Gender, type Subject, type YearCounts } from "@/lib/data/metrics";
 import { GENDER_LABEL, GENDER_VIEWS, type GenderView } from "@/lib/data/explorer";
 import { SUBJECTS } from "@/lib/subjects";
 
@@ -15,6 +16,12 @@ export function LineChart({ rows, authorityName }: Props) {
   const [subjects, setSubjects] = useState<Record<Subject, boolean>>({ math: true, tech: true, physics: true, cs: true });
   const [view, setView] = useState<GenderView>("all");
 
+  // Designer's request: the comparison view starts with only the high-tech subject checked, so the viewer can add subjects one by one.
+  function changeView(next: GenderView) {
+    if (next === "compare") setSubjects({ math: false, tech: true, physics: false, cs: false });
+    setView(next);
+  }
+
   const years = useMemo(() => latestYears(rows, YEARS_SHOWN), [rows]);
 
   // Comparison view: one solid (girls) and one dashed (boys) line per chosen subject.
@@ -22,7 +29,7 @@ export function LineChart({ rows, authorityName }: Props) {
     const genders: Gender[] = view === "compare" ? ["girls", "boys"] : [view];
     return SUBJECTS.filter((s) => subjects[s.id]).flatMap((s) =>
       genders.map((g) => {
-        const byYear = new Map(series(rows, s.id, g).map((p) => [p.year, p.value]));
+        const byYear = new Map((view === "compare" ? genderShareSeries(rows, s.id, g as "girls" | "boys") : series(rows, s.id, g)).map((p) => [p.year, p.value]));
         return {
           key: `${s.id}-${g}`,
           label: view === "compare" ? `${s.label}, ${GENDER_LABEL[g]}` : s.label,
@@ -40,17 +47,13 @@ export function LineChart({ rows, authorityName }: Props) {
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-8">
         <label className="flex shrink-0 items-center">
           <span className="sr-only">פילוח לפי מגדר</span>
-          <select
-            value={view}
-            onChange={(e) => setView(e.target.value as GenderView)}
-            className="h-[44px] min-w-[165px] rounded-[10px] border-2 border-black bg-white px-3 text-[18px] text-ink"
-          >
+          <Select value={view} onChange={(e) => changeView(e.target.value as GenderView)} className="h-[44px] min-w-[165px]">
             {GENDER_VIEWS.map((v) => (
               <option key={v.id} value={v.id}>
                 {v.label}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <fieldset className="flex flex-wrap gap-x-8 gap-y-3">
           <legend className="sr-only">מקצועות להצגה</legend>
@@ -72,7 +75,7 @@ export function LineChart({ rows, authorityName }: Props) {
           years={years}
           lines={lines}
           ariaLabel={`גרף שיעור הזכאים בבגרות ב${authorityName}`}
-          caption={`שיעור הזכאים לתעודת בגרות הכוללת 5 יח״ל, ${authorityName}`}
+          caption={view === "compare" ? `חלקם של תלמידות ותלמידים מבין הזכאים לתעודת בגרות הכוללת 5 יח״ל, ${authorityName}` : `שיעור הזכאים לתעודת בגרות הכוללת 5 יח״ל, ${authorityName}`}
         />
       </div>
     </div>
