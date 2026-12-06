@@ -1,4 +1,4 @@
-import { integer, pgTable, primaryKey, smallint, text } from "drizzle-orm/pg-core";
+import { boolean, integer, pgTable, primaryKey, smallint, text } from "drizzle-orm/pg-core";
 
 export const authority = pgTable("authority", {
   /** Official local authority code (סמל רשות מקומית) */
@@ -11,6 +11,8 @@ export const authority = pgTable("authority", {
   population: integer("population"),
   /** CBS socio-economic cluster, 1-10 */
   cluster: smallint("cluster"),
+  /** "פרסום רשות באתר": false hides the authority everywhere on the site (e.g. Mekuwe Israel, or an authority under review) */
+  published: boolean("published").notNull().default(true),
 });
 
 const count = (name: string) => integer(name);
