@@ -1,33 +1,10 @@
 /* Usage: DATABASE_URL=... npm run ingest -- <workbook.xlsx> [--sheet "2014 - 2024"] [--dry-run] */
-import ExcelJS from "exceljs";
 import { getTableColumns, sql } from "drizzle-orm";
 import { authority, authorityYear } from "@/db/schema";
 import { DEFAULT_SHEET } from "@/lib/data/columns";
 import { getDb, getPool } from "@/lib/db";
 import { parseRows } from "./parse";
-
-const normalizeCell = (v: ExcelJS.CellValue): unknown => {
-  if (v && typeof v === "object") {
-    if ("error" in v) return null;
-    if ("result" in v) return normalizeCell(v.result as ExcelJS.CellValue);
-    if ("richText" in v) return v.richText.map((t) => t.text).join("");
-  }
-  return v;
-};
-
-async function readSheet(file: string, sheetName: string): Promise<unknown[][]> {
-  const workbook = new ExcelJS.Workbook();
-  await workbook.xlsx.readFile(file);
-  const sheet = workbook.getWorksheet(sheetName);
-  if (!sheet) throw new Error(`Sheet "${sheetName}" not found. Available: ${workbook.worksheets.map((s) => s.name).join(", ")}`);
-  const rows: unknown[][] = [];
-  sheet.eachRow({ includeEmpty: true }, (row) => {
-    const cells: unknown[] = [];
-    for (let c = 1; c <= sheet.columnCount; c++) cells.push(normalizeCell(row.getCell(c).value));
-    rows.push(cells);
-  });
-  return rows;
-}
+import { readSheet } from "./read-sheet";
 
 const yearColumns = getTableColumns(authorityYear);
 

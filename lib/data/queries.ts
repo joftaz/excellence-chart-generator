@@ -1,4 +1,4 @@
-import { asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { authority, authorityYear, districtYear, type AuthorityRow, type AuthorityYearRow } from "@/db/schema";
 import { getDb } from "@/lib/db";
 import { ratePct, type YearCounts } from "./metrics";
@@ -6,7 +6,7 @@ import { ratePct, type YearCounts } from "./metrics";
 export type AuthorityListItem = { code: number; name: string };
 
 export async function listAuthorities(): Promise<AuthorityListItem[]> {
-  return getDb().select({ code: authority.code, name: authority.name }).from(authority).orderBy(asc(authority.name));
+  return getDb().select({ code: authority.code, name: authority.name }).from(authority).where(eq(authority.published, true)).orderBy(asc(authority.name));
 }
 
 export type AuthorityData = {
@@ -24,7 +24,7 @@ const max = (values: (number | null | undefined)[]) => values.reduce<number>((m,
 
 export async function getAuthorityData(code: number): Promise<AuthorityData | null> {
   const db = getDb();
-  const [auth] = await db.select().from(authority).where(eq(authority.code, code));
+  const [auth] = await db.select().from(authority).where(and(eq(authority.code, code), eq(authority.published, true)));
   if (!auth) return null;
 
   const rows = await db.select().from(authorityYear).where(eq(authorityYear.authorityCode, code)).orderBy(asc(authorityYear.year));
@@ -48,7 +48,7 @@ export type AuthorityRows = { code: number; name: string; rows: AuthorityYearRow
 export async function getAuthoritiesRows(codes: number[]): Promise<AuthorityRows[]> {
   if (!codes.length) return [];
   const db = getDb();
-  const auths = await db.select({ code: authority.code, name: authority.name }).from(authority).where(inArray(authority.code, codes));
+  const auths = await db.select({ code: authority.code, name: authority.name }).from(authority).where(and(inArray(authority.code, codes), eq(authority.published, true)));
   const rows = await db.select().from(authorityYear).where(inArray(authorityYear.authorityCode, codes)).orderBy(asc(authorityYear.year));
   // Keep the order the caller asked for (it decides the line colours).
   return codes.flatMap((code) => {
@@ -75,8 +75,10 @@ export async function getDistrictRows(): Promise<Record<string, YearCounts[]>> {
 export async function getLeadingAuthorityCodes(count = 3, minLearners = 100): Promise<number[]> {
   const db = getDb();
   const all = await db.select().from(authorityYear);
+  const hidden = new Set((await db.select({ code: authority.code }).from(authority).where(eq(authority.published, false))).map((a) => a.code));
   const latestYear = max(all.map((r) => r.year));
   return all
+    .filter((r) => !hidden.has(r.authorityCode))
     .filter((r) => r.year === latestYear && (r.learners ?? 0) >= minLearners)
     .map((r) => ({ code: r.authorityCode, rate: ratePct(r, "tech", "all") ?? -1 }))
     .sort((a, b) => b.rate - a.rate)

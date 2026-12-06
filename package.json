@@ -13,6 +13,8 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "districts:build": "tsx scripts/districts-build.ts",
     "ingest": "tsx scripts/ingest/index.ts",
+    "ingest:site-table": "tsx scripts/ingest/site-table.ts",
+    "ingest:charts": "tsx scripts/ingest/charts-history.ts",
     "ingest:english-2024": "tsx scripts/ingest/english-2024.ts",
     "rankings:previews": "tsx scripts/rankings/build-previews.ts"
   },
