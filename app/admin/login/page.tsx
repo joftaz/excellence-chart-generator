@@ -5,7 +5,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <form action="/api/admin/login" method="post" className="mx-auto flex max-w-[360px] flex-col gap-4">
       <h1 className="font-display text-[36px] font-normal leading-tight tracking-normal text-slate">כניסה לניהול</h1>
-      {!adminConfigured() && <p role="alert" className="text-[#b42318]">הכניסה לא הוגדרה בשרת (ADMIN_USER, ADMIN_PASSWORD, ADMIN_SESSION_SECRET).</p>}
+      {!adminConfigured() && <p role="alert" className="text-[#b42318]">הכניסה לא הוגדרה בשרת (ADMIN_USER, ADMIN_PASSWORD).</p>}
       {error && <p role="alert" className="text-[#b42318]">שם משתמש או סיסמה שגויים</p>}
       <label className="flex flex-col gap-1">שם משתמש
         <input name="user" autoComplete="username" required className="h-[50px] rounded-[10px] border-2 border-black px-3" />

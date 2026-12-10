@@ -34,7 +34,7 @@ Editing single numbers by hand, CKAN/Redash export, the history-from-charts impo
 5. Usability test with a non-developer, then Yoni's manual test.
 
 ## Decisions (Yoni, 2026-12-10)
-1. Login: one shared username and password for everyone (env `ADMIN_USER`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`; signed cookie, 7 days).
+1. Login: one shared username and password for everyone (env `ADMIN_USER`, `ADMIN_PASSWORD`; signed cookie, 7 days, key derived from them).
 2. Every data upload goes through the report and an explicit publish.
 3. An existing year can be updated; the latest publish of a year can be undone.
 4. Graphs: any image format. Other files: any format. (Limit 4 MB per file until S3: the hosting caps request bodies at 4.5 MB.)
