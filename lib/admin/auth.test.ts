@@ -4,12 +4,10 @@ import { checkLogin, newSessionToken, validToken } from "./auth";
 beforeEach(() => {
   process.env.ADMIN_USER = "team";
   process.env.ADMIN_PASSWORD = "secret-pass";
-  process.env.ADMIN_SESSION_SECRET = "x".repeat(32);
 });
 afterEach(() => {
   delete process.env.ADMIN_USER;
   delete process.env.ADMIN_PASSWORD;
-  delete process.env.ADMIN_SESSION_SECRET;
 });
 
 describe("admin auth", () => {
@@ -25,6 +23,11 @@ describe("admin auth", () => {
     expect(validToken(token.replace(/.$/, "0"))).toBe(false);
     expect(validToken(`1.${token.split(".")[1]}`)).toBe(false);
     expect(validToken(undefined)).toBe(false);
+  });
+  it("signs everybody out when the password changes", () => {
+    const token = newSessionToken();
+    process.env.ADMIN_PASSWORD = "another-pass";
+    expect(validToken(token)).toBe(false);
   });
   it("is closed when not configured", () => {
     delete process.env.ADMIN_PASSWORD;

@@ -3,11 +3,13 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 // One shared username and password for the whole team (decision of 2026-12-10), set in the environment:
-// ADMIN_USER, ADMIN_PASSWORD and ADMIN_SESSION_SECRET (any long random text, signs the login cookie).
+// ADMIN_USER and ADMIN_PASSWORD. The login cookie is signed with a key derived from them,
+// so changing the password signs everybody out.
 const COOKIE = "admin_session";
 const MAX_AGE_S = 60 * 60 * 24 * 7;
 
-const sign = (value: string) => createHmac("sha256", process.env.ADMIN_SESSION_SECRET ?? "").update(value).digest("hex");
+const signingKey = () => createHmac("sha256", "excellence-admin-session").update(`${process.env.ADMIN_USER}\n${process.env.ADMIN_PASSWORD}`).digest();
+const sign = (value: string) => createHmac("sha256", signingKey()).update(value).digest("hex");
 
 function same(a: string, b: string): boolean {
   const x = Buffer.from(a);
@@ -15,7 +17,7 @@ function same(a: string, b: string): boolean {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
-export const adminConfigured = () => Boolean(process.env.ADMIN_USER && process.env.ADMIN_PASSWORD && process.env.ADMIN_SESSION_SECRET);
+export const adminConfigured = () => Boolean(process.env.ADMIN_USER && process.env.ADMIN_PASSWORD);
 
 export function checkLogin(user: string, password: string): boolean {
   if (!adminConfigured()) return false;
