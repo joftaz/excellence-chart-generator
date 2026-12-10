@@ -1,0 +1,592 @@
+{
+  "id": "55c07026-b5ae-47a1-aecc-77622b60f2fb",
+  "prevId": "7fd8a341-11e3-4eac-a7ab-d76ba3b2c913",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.authority": {
+      "name": "authority",
+      "schema": "",
+      "columns": {
+        "code": {
+          "name": "code",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "district": {
+          "name": "district",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sector": {
+          "name": "sector",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sub_sector": {
+          "name": "sub_sector",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "size_class": {
+          "name": "size_class",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "population": {
+          "name": "population",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cluster": {
+          "name": "cluster",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "published": {
+          "name": "published",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.authority_year": {
+      "name": "authority_year",
+      "schema": "",
+      "columns": {
+        "authority_code": {
+          "name": "authority_code",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "year": {
+          "name": "year",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "learners": {
+          "name": "learners",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "learners_girls": {
+          "name": "learners_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "eligible": {
+          "name": "eligible",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "eligible_girls": {
+          "name": "eligible_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "excellent": {
+          "name": "excellent",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "excellent_girls": {
+          "name": "excellent_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "english5": {
+          "name": "english5",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "english5_girls": {
+          "name": "english5_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "math5": {
+          "name": "math5",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "math5_girls": {
+          "name": "math5_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "physics5": {
+          "name": "physics5",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "physics5_girls": {
+          "name": "physics5_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cs5": {
+          "name": "cs5",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cs5_girls": {
+          "name": "cs5_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tech": {
+          "name": "tech",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tech_girls": {
+          "name": "tech_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "p550": {
+          "name": "p550",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "p550_girls": {
+          "name": "p550_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "p554": {
+          "name": "p554",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "p554_girls": {
+          "name": "p554_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "p_english4": {
+          "name": "p_english4",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "p_english4_girls": {
+          "name": "p_english4_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "authority_year_authority_code_authority_code_fk": {
+          "name": "authority_year_authority_code_authority_code_fk",
+          "tableFrom": "authority_year",
+          "tableTo": "authority",
+          "columnsFrom": [
+            "authority_code"
+          ],
+          "columnsTo": [
+            "code"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "authority_year_authority_code_year_pk": {
+          "name": "authority_year_authority_code_year_pk",
+          "columns": [
+            "authority_code",
+            "year"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.district_year": {
+      "name": "district_year",
+      "schema": "",
+      "columns": {
+        "district": {
+          "name": "district",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "year": {
+          "name": "year",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "learners": {
+          "name": "learners",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "learners_girls": {
+          "name": "learners_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "eligible": {
+          "name": "eligible",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "eligible_girls": {
+          "name": "eligible_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "excellent": {
+          "name": "excellent",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "excellent_girls": {
+          "name": "excellent_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "english5": {
+          "name": "english5",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "english5_girls": {
+          "name": "english5_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "math5": {
+          "name": "math5",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "math5_girls": {
+          "name": "math5_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "physics5": {
+          "name": "physics5",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "physics5_girls": {
+          "name": "physics5_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cs5": {
+          "name": "cs5",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cs5_girls": {
+          "name": "cs5_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tech": {
+          "name": "tech",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tech_girls": {
+          "name": "tech_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "p550": {
+          "name": "p550",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "p550_girls": {
+          "name": "p550_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "p554": {
+          "name": "p554",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "p554_girls": {
+          "name": "p554_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "p_english4": {
+          "name": "p_english4",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "p_english4_girls": {
+          "name": "p_english4_girls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "district_year_district_year_pk": {
+          "name": "district_year_district_year_pk",
+          "columns": [
+            "district",
+            "year"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.release": {
+      "name": "release",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "year": {
+          "name": "year",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_name": {
+          "name": "source_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "published_at": {
+          "name": "published_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "report": {
+          "name": "report",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "staged": {
+          "name": "staged",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "previous": {
+          "name": "previous",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.setting": {
+      "name": "setting",
+      "schema": "",
+      "columns": {
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "value": {
+          "name": "value",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.site_file": {
+      "name": "site_file",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "year": {
+          "name": "year",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "slot": {
+          "name": "slot",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mime": {
+          "name": "mime",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "size": {
+          "name": "size",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "data": {
+          "name": "data",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

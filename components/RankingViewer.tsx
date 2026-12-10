@@ -80,7 +80,7 @@ export function RankingViewer({ index, onIndexChange }: { index: number | null; 
                 <Chevron />
               </button>
             </div>
-            <a href={rankingDownloadUrl(current.slug)} download={`${current.slug}.png`} className={actionButton}>
+            <a href={rankingDownloadUrl(current.slug)} download className={actionButton}>
               שמירת גרף
             </a>
             <button type="button" onClick={() => onIndexChange(null)} className={actionButton}>

@@ -1,4 +1,5 @@
 import { SummaryCards } from "./SummaryCards";
+import { latestMaterialId } from "@/lib/admin/files";
 import { rankingsZipUrl } from "@/lib/rankings";
 import type { SummaryCard } from "@/lib/site";
 
@@ -8,7 +9,9 @@ const pillButton =
 // Placeholder copy from Figma.
 const INTRO_LEAD = "משפט פתיחה על הפרויקט מה ניתן לעשות בממשק וכוליי הולך לכאן בכמה שורות";
 
-export function SummarySection({ cards, fullReportButton = false }: { cards?: SummaryCard[]; fullReportButton?: boolean }) {
+export async function SummarySection({ cards, fullReportButton = false }: { cards?: SummaryCard[]; fullReportButton?: boolean }) {
+  // The full report button points at the newest "full-report" material uploaded in the admin (if any).
+  const reportId = fullReportButton ? await latestMaterialId("full-report").catch(() => null) : null;
   return (
     <section className="bg-sky px-5 py-16 lg:pb-10 lg:pt-[69px]">
       <div className="mx-auto flex max-w-[1176px] flex-col items-center gap-[58px] text-center">
@@ -23,7 +26,7 @@ export function SummarySection({ cards, fullReportButton = false }: { cards?: Su
             הורדת הגרפים
           </a>
           {fullReportButton && (
-            <a href="#" className={`${pillButton} w-full max-w-[350px]`}>
+            <a href={reportId ? `/api/files/${reportId}` : "#"} className={`${pillButton} w-full max-w-[350px]`}>
               הורדת דו״ח המצוינות המלא
             </a>
           )}

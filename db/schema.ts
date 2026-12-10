@@ -1,4 +1,6 @@
-import { boolean, integer, pgTable, primaryKey, smallint, text } from "drizzle-orm/pg-core";
+import { boolean, customType, integer, jsonb, pgTable, primaryKey, serial, smallint, text, timestamp } from "drizzle-orm/pg-core";
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
 
 export const authority = pgTable("authority", {
   /** Official local authority code (סמל רשות מקומית) */
@@ -68,6 +70,42 @@ export const districtYear = pgTable(
   },
   (t) => [primaryKey({ columns: [t.district, t.year] })],
 );
+
+/**
+ * One upload of yearly data. `staged` holds the parsed table while the release is a draft; on publish the counts are
+ * written to authority_year and the replaced values are kept in `previous` so the release can be undone.
+ */
+export const release = pgTable("release", {
+  id: serial("id").primaryKey(),
+  year: smallint("year").notNull(),
+  /** draft | published | undone | cancelled */
+  status: text("status").notNull(),
+  sourceName: text("source_name"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  publishedAt: timestamp("published_at", { withTimezone: true }),
+  report: jsonb("report"),
+  staged: jsonb("staged"),
+  previous: jsonb("previous"),
+});
+
+/** Files per year: the summary graphs (kind "graph", slot = graph slug) and other material (kind "material"). Stored in the database until the Hasadna S3 is connected (lib/admin/files.ts). */
+export const siteFile = pgTable("site_file", {
+  id: serial("id").primaryKey(),
+  year: smallint("year").notNull(),
+  kind: text("kind").notNull(),
+  slot: text("slot"),
+  name: text("name").notNull(),
+  mime: text("mime").notNull(),
+  size: integer("size").notNull(),
+  data: bytea("data").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Small site settings, e.g. `explorer_defaults` = authority codes the explorer opens with. */
+export const setting = pgTable("setting", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").notNull(),
+});
 
 export type AuthorityRow = typeof authority.$inferSelect;
 export type AuthorityYearRow = typeof authorityYear.$inferSelect;
