@@ -1,6 +1,7 @@
 // Static summary graphs ("מסכמות") supplied by the designer as 3x PNGs (public/rankings/<slug>.png, plus a
 // generated <slug>.webp preview). Set NEXT_PUBLIC_RANKING_IMAGES_BASE_URL to serve them from S3/CDN instead.
-const BASE_URL = (process.env.NEXT_PUBLIC_RANKING_IMAGES_BASE_URL ?? "/rankings").replace(/\/$/, "");
+// Without that variable the graphs come from /api/rankings, which serves the newest upload of the admin and falls back to the shipped files.
+const BASE_URL = process.env.NEXT_PUBLIC_RANKING_IMAGES_BASE_URL?.replace(/\/$/, "");
 
 export type RankingImage = {
   /** Same as the summary card icon without the "card-" prefix; also the file name. */
@@ -20,9 +21,9 @@ export const RANKING_IMAGES: RankingImage[] = [
   { slug: "glass-ceiling", title: "שוברות את תקרת הזכוכית" },
 ];
 
-export const rankingPreviewUrl = (slug: string) => `${BASE_URL}/${slug}.webp`;
-export const rankingDownloadUrl = (slug: string) => `${BASE_URL}/${slug}.png`;
+export const rankingPreviewUrl = (slug: string) => (BASE_URL ? `${BASE_URL}/${slug}.webp` : `/api/rankings/${slug}`);
+export const rankingDownloadUrl = (slug: string) => (BASE_URL ? `${BASE_URL}/${slug}.png` : `/api/rankings/${slug}?full=1`);
 
 /** Index of the card's image in RANKING_IMAGES (cards use `card-<slug>` icons). */
 export const rankingIndexForIcon = (icon: string) => RANKING_IMAGES.findIndex((r) => `card-${r.slug}` === icon);
-export const rankingsZipUrl = () => `${BASE_URL}/all-graphs.zip`;
+export const rankingsZipUrl = () => (BASE_URL ? `${BASE_URL}/all-graphs.zip` : "/api/rankings/all-graphs.zip");

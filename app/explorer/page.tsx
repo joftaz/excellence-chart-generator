@@ -4,6 +4,7 @@ import { Explorer } from "@/components/explorer/Explorer";
 import { SearchBox } from "@/components/SearchBox";
 import { PartnerLogos } from "@/components/PartnerLogos";
 import { parseState } from "@/lib/data/explorer";
+import { getSetting, EXPLORER_DEFAULTS } from "@/lib/admin/settings";
 import { getAuthoritiesRows, getDistrictRows, getLeadingAuthorityCodes, listAuthorities } from "@/lib/data/queries";
 import { SITE_NAME } from "@/lib/site";
 
@@ -16,8 +17,9 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 export default async function ExplorerPage({ searchParams }: Props) {
   const initial = parseState(await searchParams);
-  // Without authorities in the address, open with the three leading ones (the viewer's last choice replaces them on the client).
-  const codes = initial.codes.length ? initial.codes : await getLeadingAuthorityCodes();
+  // Without authorities in the address: the ones set in the admin, else the three leading ones (the viewer's last choice replaces them on the client).
+  const configured = initial.codes.length ? [] : ((await getSetting<number[]>(EXPLORER_DEFAULTS).catch(() => null)) ?? []);
+  const codes = initial.codes.length ? initial.codes : configured.length ? configured : await getLeadingAuthorityCodes();
   const [authorities, districts, initialSelected] = await Promise.all([listAuthorities(), getDistrictRows(), getAuthoritiesRows(codes)]);
 
   return (

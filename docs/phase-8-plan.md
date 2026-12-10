@@ -33,10 +33,13 @@ Editing single numbers by hand, CKAN/Redash export, the history-from-charts impo
 4. Settings (explorer defaults, publish toggle, copy).
 5. Usability test with a non-developer, then Yoni's manual test.
 
-## Questions for Yoni (recommended default first)
-1. **Login:** Supabase magic link with an allow-list (recommended), or a single shared password?
-2. **Draft step:** must every upload go through the report and an explicit "publish" (recommended), or publish immediately?
-3. **Replacing a past year:** allowed, with undo from the kept previous version (recommended), or only a new year?
-4. **Graph format:** PNG only, as now (recommended), or also SVG/JPG?
-5. **Who is the admin user:** Sivan's team only, or also the designer (can upload graphs but not data)?
-6. **Hosting of files:** Supabase Storage for now (recommended), Hasadna S3 later.
+## Decisions (Yoni, 2026-12-10)
+1. Login: one shared username and password for everyone (env `ADMIN_USER`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`; signed cookie, 7 days).
+2. Every data upload goes through the report and an explicit publish.
+3. An existing year can be updated; the latest publish of a year can be undone.
+4. Graphs: any image format. Other files: any format. (Limit 4 MB per file until S3: the hosting caps request bodies at 4.5 MB.)
+5. Everyone with the login can upload data and graphs (no roles). Data can arrive in parts: an upload only changes the authorities in the file.
+6. Files in the database for now; the Hasadna S3 later (only `lib/admin/files.ts` changes).
+
+## Built (first version)
+`/admin` (years), `/admin/year/<year>` (data upload + report + publish/undo, 8 graph slots, other files), `/admin/settings` (explorer default authorities, publish toggle per authority). Public: `/api/rankings/<slug>` serves the newest uploaded graph or falls back to the shipped file; `/api/rankings/all-graphs.zip`; the full-report button links to the newest "full-report" file. Tables: `release`, `site_file`, `setting` (migration 0003).

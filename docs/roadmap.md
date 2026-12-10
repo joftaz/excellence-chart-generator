@@ -14,7 +14,7 @@ Each phase: plan (`docs/phase-N-plan.md`) → questions to Yoni → his review �
 5. [~] Static ranking images + image hosting — viewer built (home + authority cards open a carousel; PNGs in public/rankings, base URL via NEXT_PUBLIC_RANKING_IMAGES_BASE_URL); manual test pending
 6. [ ] Additional pages (about, accessibility, …)
 7. [ ] Accessibility scan (WCAG AA)
-8. [ ] Admin: image + yearly data upload — plan written (`docs/phase-8-plan.md`), waiting for Yoni's answers
+8. [~] Admin: image + yearly data upload — built (`docs/phase-8-plan.md`), needs ADMIN_* env vars in Vercel; manual test pending
 
 Data: 2014–2024 (charts win over the table) and 2025 are loaded in the database; rules in `docs/data-2014-2025.md`.
 
