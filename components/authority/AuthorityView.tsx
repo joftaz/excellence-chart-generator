@@ -24,22 +24,19 @@ export function AuthorityView({ data }: { data: AuthorityData }) {
         <div className="relative mx-auto max-w-[1200px]">
           {/* Emblem (right) and partner logos (left). From 1680px they sit outside the 1200px column, as in the design. */}
           <div className="pointer-events-none flex flex-col items-center gap-4 min-[1680px]:absolute min-[1680px]:inset-x-[-191px] min-[1680px]:top-0 min-[1680px]:flex-row min-[1680px]:items-start min-[1680px]:justify-between lg:mb-6 min-[1680px]:mb-0 lg:flex-row lg:items-start lg:justify-between">
-            {/* Emblem with the search box to its left, at the height of the logos (designer's request, 14.12). On mobile everything stacks: emblem, logos, search. */}
-            <div className="contents lg:flex lg:items-start lg:gap-5">
+            {/* Emblem, then the search box and the explorer button in one row to its left, at the height of the logos (designer's request, 14.12). On mobile everything stacks: emblem, logos, search, button. */}
+            <div className="contents lg:flex lg:min-w-0 lg:flex-wrap lg:items-start lg:gap-x-5 lg:gap-y-4 xl:shrink-0 xl:flex-nowrap">
               <Image src="/images/emblem.svg" alt="מדד בגרות הייטק" width={140} height={140} unoptimized priority className="pointer-events-auto size-[110px] lg:size-[140px]" />
               <SearchBox defaultValue="" className="pointer-events-auto order-last w-full lg:order-none lg:w-[308px] min-[1680px]:-mt-[9px]" />
+              <a href="/explorer" className={`${pillButton} pointer-events-auto order-last w-full lg:order-none lg:w-[246px] min-[1680px]:-mt-[9px]`}>
+                כלי מחקר השוואתי
+              </a>
             </div>
-            <PartnerLogos className="pointer-events-auto h-auto w-full max-w-[503px] min-[1680px]:-mt-[9px]" />
+            <PartnerLogos className="pointer-events-auto h-auto w-full max-w-[503px] lg:w-[503px] lg:min-w-0 lg:shrink min-[1680px]:-mt-[9px]" />
           </div>
 
-          {/* At 1680px+ the emblem, search and logos sit outside the column: keep the button below them */}
-          <div aria-hidden className="hidden min-[1680px]:block min-[1680px]:h-[70px]" />
-          <div className="mt-6 flex flex-col gap-4 lg:mt-0 lg:flex-row lg:gap-5">
-            <a href="/explorer" className={`${pillButton} w-full lg:w-[246px]`}>
-              כלי מחקר השוואתי
-            </a>
-          </div>
-
+          {/* At 1680px+ the emblem, search, button and logos sit outside the column: leave room for them */}
+          <div aria-hidden className="hidden min-[1680px]:block min-[1680px]:h-[140px]" />
           <h1 className="mt-8 font-display text-[48px] font-normal leading-none tracking-normal text-slate lg:mt-[28px] lg:text-[68px] lg:leading-[81px]">{authority.name}</h1>
 
           <div className="mt-6 flex flex-col gap-4 lg:mt-0 lg:flex-row lg:items-center lg:justify-between">
