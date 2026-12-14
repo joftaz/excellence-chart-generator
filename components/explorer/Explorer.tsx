@@ -149,7 +149,7 @@ export function Explorer({ authorities, districts, initialSelected, initial, url
           type="button"
           onClick={download}
           disabled={!lines.length}
-          className="flex h-[41px] w-[138px] items-center justify-center rounded-[9px] border border-gray-4 bg-white text-[18px] text-gray-text disabled:opacity-50 lg:absolute lg:start-0"
+          className="flex h-[41px] w-[138px] items-center justify-center rounded-[9px] border border-gray-4 bg-white text-[18px] text-gray-text disabled:opacity-50 lg:absolute lg:end-0"
         >
           הורדת נתונים
         </button>
