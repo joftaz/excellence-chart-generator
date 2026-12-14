@@ -27,7 +27,7 @@ export default async function YearPage({ params }: { params: Promise<{ year: str
     db.select().from(release).where(and(eq(release.year, year), eq(release.status, "draft"))).orderBy(desc(release.id)).limit(1),
   ]);
   const latestPublished = releases.find((r) => r.status === "published")?.id;
-  const graphBySlot = new Map(files.filter((f) => f.kind === "graph").map((f) => [f.slot, f.id]));
+  const graphBySlot = new Map(files.filter((f) => f.kind === "graph").map((f) => [f.slot, { id: f.id, name: f.name, size: f.size, mime: f.mime }]));
   const materials = files.filter((f) => f.kind === "material");
   const when = (d: Date | null) => (d ? new Intl.DateTimeFormat("he-IL", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Jerusalem" }).format(d) : "");
 
@@ -48,14 +48,15 @@ export default async function YearPage({ params }: { params: Promise<{ year: str
       )}
 
       <h2 className={h2}>גרפים מסכמים</h2>
-      <p className="mb-4 text-gray-text">שמונת הגרפים בכרטיסים. כל פורמט תמונה מתאים. באתר מוצג הגרף האחרון שהועלה.</p>
+      <p className="mb-4 text-gray-text">שמונת הגרפים בכרטיסים. בכל כרטיס: «העלאת קובץ» מעלה תמונה (כל פורמט תמונה), ולחיצה על התמונה שהועלתה פותחת אותה בגודל מלא. באתר מוצג הגרף האחרון שהועלה.</p>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {RANKING_IMAGES.map((r) => <GraphSlot key={r.slug} year={year} slot={r.slug} title={r.title} currentId={graphBySlot.get(r.slug) ?? null} />)}
+        {RANKING_IMAGES.map((r) => <GraphSlot key={r.slug} year={year} slot={r.slug} title={r.title} file={graphBySlot.get(r.slug) ?? null} />)}
       </ul>
 
       <h2 className={h2}>קבצים נוספים</h2>
-      <p className="mb-4 text-gray-text">למשל הדו״ח המלא, שהכפתור בעמוד הבית מוביל אליו.</p>
+      <p className="mb-4 text-gray-text">למשל הדו״ח המלא, שהכפתור בעמוד הבית מוביל אליו. בוחרים קובץ ואז לוחצים «העלאה».</p>
       <MaterialUpload year={year} slots={[...MATERIAL_SLOTS]} />
+      {materials.length === 0 && <p className="mt-4 text-gray-text">עדיין לא הועלו קבצים לשנת {year}.</p>}
       {materials.length > 0 && (
         <ul className="mt-4 flex flex-col gap-1">
           {materials.map((f) => (
