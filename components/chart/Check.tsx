@@ -14,7 +14,7 @@ export function Check({
   display?: boolean;
 }) {
   return (
-    <label className="flex cursor-pointer select-none items-center gap-2.5">
+    <label className="flex cursor-pointer select-none items-center gap-2.5 whitespace-nowrap">
       <input type="checkbox" className="peer sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span
         aria-hidden
@@ -27,7 +27,7 @@ export function Check({
           </svg>
         )}
       </span>
-      <span className={display ? "font-display text-[24px] font-normal tracking-normal" : "text-[20px]"} style={display ? { color } : undefined}>
+      <span className={display ? "font-display text-[22px] font-normal tracking-normal lg:text-[22px]" : "text-[20px]"} style={display ? { color } : undefined}>
         {label}
       </span>
     </label>

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { BrushChart, type ChartLine } from "@/components/chart/BrushChart";
 import { Check } from "@/components/chart/Check";
 import { Select } from "@/components/chart/Select";
-import { genderShareSeries, latestYears, series, type Gender, type Subject, type YearCounts } from "@/lib/data/metrics";
+import { latestYears, series, type Gender, type Subject, type YearCounts } from "@/lib/data/metrics";
 import { GENDER_LABEL, GENDER_VIEWS, type GenderView } from "@/lib/data/explorer";
 import { SUBJECTS } from "@/lib/subjects";
 
@@ -29,7 +29,7 @@ export function LineChart({ rows, authorityName }: Props) {
     const genders: Gender[] = view === "compare" ? ["girls", "boys"] : [view];
     return SUBJECTS.filter((s) => subjects[s.id]).flatMap((s) =>
       genders.map((g) => {
-        const byYear = new Map((view === "compare" ? genderShareSeries(rows, s.id, g as "girls" | "boys") : series(rows, s.id, g)).map((p) => [p.year, p.value]));
+        const byYear = new Map(series(rows, s.id, g).map((p) => [p.year, p.value]));
         return {
           key: `${s.id}-${g}`,
           label: view === "compare" ? `${s.label}, ${GENDER_LABEL[g]}` : s.label,
@@ -75,7 +75,7 @@ export function LineChart({ rows, authorityName }: Props) {
           years={years}
           lines={lines}
           ariaLabel={`גרף שיעור הזכאים בבגרות ב${authorityName}`}
-          caption={view === "compare" ? `חלקם של תלמידות ותלמידים מבין הזכאים לתעודת בגרות הכוללת 5 יח״ל, ${authorityName}` : `שיעור הזכאים לתעודת בגרות הכוללת 5 יח״ל, ${authorityName}`}
+          caption={`שיעור הזכאים לתעודת בגרות הכוללת 5 יח״ל, ${authorityName}`}
         />
       </div>
     </div>
