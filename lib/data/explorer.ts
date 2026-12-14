@@ -25,6 +25,14 @@ export const DISTRICT_COLORS: Record<string, string> = {
   ירושלים: "#d38b9c",
   התיישבותי: "#2d2d3a",
 };
+/** First tab: compare the educational districts, or city authorities against regional councils. */
+export type DistrictGroup = "district" | "type";
+export const GROUP_OPTIONS: { id: DistrictGroup; label: string }[] = [
+  { id: "district", label: "מחוזות" },
+  { id: "type", label: "ר.עירוניות/מ. אזוריות" },
+];
+export const TYPE_LABEL = { city: "רשויות מקומיות", regional: "מועצות אזוריות" } as const;
+export const TYPE_COLORS: Record<string, string> = { [TYPE_LABEL.city]: "#86b14a", [TYPE_LABEL.regional]: "#f59a2a" };
 export const FALLBACK_COLOR = "#6a7282";
 
 /** Sums the raw counts of all rows that belong to one district, per year (rates are computed later, never averaged). */
@@ -82,7 +90,7 @@ export function yearsOf(places: Place[], count = 11): number[] {
 // --- State in the URL, so a view can be shared and the download matches what is on screen ---
 
 export type ExplorerTab = "district" | "authority";
-export type ExplorerState = { tab: ExplorerTab; subject: Subject; view: GenderView; codes: number[]; hidden: string[] };
+export type ExplorerState = { tab: ExplorerTab; group: DistrictGroup; subject: Subject; view: GenderView; codes: number[]; hidden: string[] };
 
 export const SUBJECT_OPTIONS: { id: Subject; label: string }[] = [
   { id: "tech", label: "בגרות הייטק" },
@@ -96,6 +104,7 @@ export function parseState(params: Record<string, string | string[] | undefined>
   const pick = <T extends string>(v: string, allowed: readonly T[], fallback: T): T => (allowed as readonly string[]).includes(v) ? (v as T) : fallback;
   return {
     tab: pick(one("tab"), ["district", "authority"], "district"),
+    group: pick(one("group"), GROUP_OPTIONS.map((g) => g.id), "district"),
     subject: pick(one("subject"), SUBJECT_OPTIONS.map((s) => s.id), "tech"),
     view: pick(one("view"), GENDER_VIEWS.map((v) => v.id), "all"),
     codes: [...new Set(one("authorities").split(",").filter((c) => /^\d+$/.test(c)).map(Number))].slice(0, MAX_AUTHORITIES),
@@ -106,6 +115,7 @@ export function parseState(params: Record<string, string | string[] | undefined>
 export function toQuery(s: ExplorerState): string {
   const q = new URLSearchParams();
   if (s.tab !== "district") q.set("tab", s.tab);
+  if (s.group !== "district") q.set("group", s.group);
   if (s.subject !== "tech") q.set("subject", s.subject);
   if (s.view !== "all") q.set("view", s.view);
   if (s.codes.length) q.set("authorities", s.codes.join(","));

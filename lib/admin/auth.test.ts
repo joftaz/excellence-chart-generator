@@ -20,7 +20,7 @@ describe("admin auth", () => {
   it("signs the session and rejects tampered or expired tokens", () => {
     const token = newSessionToken();
     expect(validToken(token)).toBe(true);
-    expect(validToken(token.replace(/.$/, "0"))).toBe(false);
+    expect(validToken(token.replace(/.$/, (c) => (c === "0" ? "1" : "0")))).toBe(false);
     expect(validToken(`1.${token.split(".")[1]}`)).toBe(false);
     expect(validToken(undefined)).toBe(false);
   });

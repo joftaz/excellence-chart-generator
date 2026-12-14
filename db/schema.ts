@@ -13,6 +13,8 @@ export const authority = pgTable("authority", {
   population: integer("population"),
   /** CBS socio-economic cluster, 1-10 */
   cluster: smallint("cluster"),
+  /** "city" (עירונית) or "regional" (מועצה אזורית), from the update tool's "סוג רשות" column; null when unknown */
+  authorityType: text("authority_type"),
   /** "פרסום רשות באתר": false hides the authority everywhere on the site (e.g. Mekuwe Israel, or an authority under review) */
   published: boolean("published").notNull().default(true),
 });

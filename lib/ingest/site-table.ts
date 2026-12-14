@@ -15,6 +15,8 @@ export type SiteAuthority = {
   sizeClass: string | null;
   population: number | null;
   cluster: number | null;
+  /** "city" | "regional" | null */
+  authorityType: "city" | "regional" | null;
   published: boolean;
 };
 
@@ -65,12 +67,20 @@ export function countOf(header: string): { key: CountKey; girls: boolean } | nul
   return key ? { key, girls } : null;
 }
 
+/** The tool writes "עירונית" or "מועצה אזורית" (an authority without a municipal status is left empty). */
+export function typeOf(v: string | null): "city" | "regional" | null {
+  if (!v) return null;
+  if (v.includes("אזורית")) return "regional";
+  return v.includes("עירונית") ? "city" : null;
+}
+
 const IDENTITY = {
   year: (h: string) => h.includes("מחזור סיום"),
   district: (h: string) => h.startsWith("מחוז חינוך"),
   code: (h: string) => h.startsWith("סמל רשות מקומית"),
   name: (h: string) => h.startsWith("שם רשות"),
   published: (h: string) => h.startsWith("פרסום רשות"),
+  authorityType: (h: string) => h.startsWith("סוג רשות"),
   sector: (h: string) => h === "מגזר",
   subSector: (h: string) => h === "תת מגזר",
   sizeClass: (h: string) => h.startsWith("גודל יישוב"),
@@ -145,6 +155,7 @@ export function parseSiteTable(rows: Cell[][]): SiteTable {
       population: idx.population >= 0 ? num(row[idx.population]) : null,
       // Cluster 0 means "unknown" in the source
       cluster: cluster && cluster > 0 ? cluster : null,
+      authorityType: idx.authorityType >= 0 ? typeOf(clean(row[idx.authorityType])) : null,
       published: idx.published >= 0 ? bool(row[idx.published]) : true,
     });
   });

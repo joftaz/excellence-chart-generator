@@ -26,7 +26,7 @@ export type Report = {
 };
 
 const FIELDS = COUNT_KEYS.flatMap((k) => [k, `${k}Girls`]) as (keyof AuthorityYearRow)[];
-const AUTHORITY_FIELDS = ["name", "district", "sector", "subSector", "sizeClass", "population", "cluster", "published"] as const;
+const AUTHORITY_FIELDS = ["name", "district", "sector", "subSector", "sizeClass", "population", "cluster", "authorityType", "published"] as const;
 
 const nationalRates = (rows: Partial<AuthorityYearRow>[]) => {
   const sum = (k: "learners" | "math5" | "tech") => rows.reduce((a, r) => a + (r[k] ?? 0), 0);
@@ -146,6 +146,7 @@ export async function applyTable(table: SiteTable, year: number, db: Db = getDb(
             sizeClass: sql`excluded.size_class`,
             population: sql`excluded.population`,
             cluster: sql`excluded.cluster`,
+            authorityType: sql`excluded.authority_type`,
             published: sql`excluded.published`,
           },
         });

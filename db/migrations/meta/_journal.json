@@ -29,6 +29,13 @@
       "when": 1796891929669,
       "tag": "0003_admin_release_files_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797276904878,
+      "tag": "0004_authority_type",
+      "breakpoints": true
     }
   ]
 }

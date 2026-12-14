@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countOf, parseSiteTable } from "./site-table";
+import { countOf, parseSiteTable, typeOf } from "./site-table";
 
 const header = ["מחזור סיום", "מחוז חינוך", "סמל רשות מקומית", "שם רשות מקומית", "פרסום רשות באתר", "מגזר", "תת מגזר", "מספר תושבים נוכחי", 'אשכול למ"ס נוכחי', 'לומדים בי"ב', 'לומדים בי"ב - בנות', 'זכאים לבגרות שנבחנו במתמטיקה ברמה של 5 יח"ל', 'זכאים לבגרות שנבחנו במתמטיקה ברמה של 5 יח"ל - בנות', 'זכאים לבגרות שנבחנו באנגלית 5 יח"ל ומתמטיקה 5 יח"ל ופיסיקה או מדעי המחשב ברמה של 5 יח"ל', 'זכאים לבגרות שנבחנו באנגלית 5 יח"ל ומתמטיקה 5 יח"ל ופיסיקה או מדעי המחשב ברמה של 5 יח"ל - בנות', 'שיעור מהלומדים בי"ב - מתמטיקה 5 יח"ל'];
 
@@ -11,6 +11,12 @@ describe("countOf", () => {
     expect(countOf('זכאים לבגרות שנבחנו באנגלית 5 יח"ל ומתמטיקה 5 יח"ל ופיסיקה או מדעי המחשב ברמה של 5 יח"ל')).toEqual({ key: "tech", girls: false });
     expect(countOf('שיעור מהלומדים בי"ב - מתמטיקה 5 יח"ל')).toBeNull();
     expect(countOf('פוטנציאל לבגרות הייטק - סה"כ תלמידים')).toBeNull();
+  });
+});
+
+describe("typeOf", () => {
+  it("maps the tool's authority type", () => {
+    expect([typeOf("עירונית"), typeOf("מועצה אזורית"), typeOf(""), typeOf(null), typeOf("אחר")]).toEqual(["city", "regional", null, null, null]);
   });
 });
 
