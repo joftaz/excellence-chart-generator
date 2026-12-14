@@ -42,13 +42,16 @@ export function PublishToggles({ authorities }: { authorities: A[] }) {
   const [query, setQuery] = useState("");
   const [state, setState] = useState(() => new Map(authorities.map((a) => [a.code, a.published])));
   const [error, setError] = useState("");
-  const shown = useMemo(() => authorities.filter((a) => a.name.includes(query.trim())).slice(0, 60), [authorities, query]);
+  // Nothing is listed before the user searches (a partial list would look like the whole list).
+  const shown = useMemo(() => (query.trim() ? authorities.filter((a) => a.name.includes(query.trim())).slice(0, 60) : []), [authorities, query]);
   return (
     <div>
       <label className="flex flex-col gap-1">חיפוש רשות
         <input value={query} onChange={(e) => setQuery(e.target.value)} className="h-[46px] max-w-[320px] rounded-[10px] border-2 border-black px-3" />
       </label>
       {error && <p role="alert" className="mt-2 text-[#b42318]">{error}</p>}
+      {!query.trim() && <p className="mt-3 text-gray-text">הקלידו שם רשות כדי לראות אותה ולשנות את הפרסום שלה.</p>}
+      {query.trim() && shown.length === 0 && <p className="mt-3 text-gray-text">לא נמצאה רשות.</p>}
       <ul className="mt-3 grid gap-x-8 gap-y-1 sm:grid-cols-2">
         {shown.map((a) => (
           <li key={a.code}>

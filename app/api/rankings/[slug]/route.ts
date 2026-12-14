@@ -10,7 +10,13 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   const file = await latestBySlot("graph", slug).catch(() => null);
   if (file) {
     return new Response(new Uint8Array(file.data), {
-      headers: { "Content-Type": file.mime, "Cache-Control": "public, max-age=300", "Content-Disposition": `inline; filename*=UTF-8''${encodeURIComponent(file.name)}` },
+      headers: {
+        "Content-Type": file.mime,
+        "Cache-Control": "public, max-age=300",
+        "Content-Disposition": `inline; filename*=UTF-8''${encodeURIComponent(file.name)}`,
+        "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": "default-src 'none'; img-src data:; style-src 'unsafe-inline'; sandbox",
+      },
     });
   }
   return NextResponse.redirect(new URL(`/rankings/${slug}.${full ? "png" : "webp"}`, req.url), { status: 307, headers: { "Cache-Control": "public, max-age=300" } });

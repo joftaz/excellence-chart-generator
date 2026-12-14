@@ -38,6 +38,7 @@ export function DataUpload({ year, draft }: { year: number; draft: { id: number;
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [fileName, setFileName] = useState("");
 
   async function call(url: string, init?: RequestInit) {
     setBusy(true);
@@ -60,15 +61,23 @@ export function DataUpload({ year, draft }: { year: number; draft: { id: number;
         onSubmit={(e) => {
           e.preventDefault();
           const form = e.currentTarget;
-          void call("/api/admin/data", { method: "POST", body: new FormData(form) }).then(() => form.reset());
+          void call("/api/admin/data", { method: "POST", body: new FormData(form) }).then(() => {
+            form.reset();
+            setFileName("");
+          });
         }}
         className="flex flex-wrap items-end gap-3"
       >
         <input type="hidden" name="year" value={year} />
-        <label className="flex flex-col gap-1">קובץ xlsx (הגיליון «פלט - טבלה לאתר», או כל קובץ הכלי)
-          <input name="file" type="file" accept=".xlsx" required className="max-w-full" />
-        </label>
-        <button type="submit" disabled={busy} className={btn}>{busy ? "בודק…" : "העלאה ובדיקה"}</button>
+        <div className="flex w-full flex-col gap-2">
+          <span>קובץ xlsx (הגיליון «פלט - טבלה לאתר», או כל קובץ הכלי)</span>
+          <div className="flex flex-wrap items-center gap-3">
+            <input id="data-file" name="file" type="file" accept=".xlsx" required className="sr-only" onChange={(e) => setFileName(e.target.files?.[0]?.name ?? "")} />
+            <label htmlFor="data-file" className="inline-flex h-[40px] cursor-pointer items-center rounded-[10px] border-2 border-black bg-white px-4 text-[16px]">1. בחירת קובץ</label>
+            <span className="min-w-0 break-all text-[16px] text-gray-text">{fileName || "לא נבחר קובץ"}</span>
+            <button type="submit" disabled={busy || !fileName} className={btn}>{busy ? "בודק…" : "2. העלאה ובדיקה"}</button>
+          </div>
+        </div>
       </form>
       <p className="mt-2 text-[16px] text-gray-text">אפשר להעלות רק חלק מהרשויות: רשויות שלא בקובץ לא משתנות. עד 4MB.</p>
       {error && <p role="alert" className="mt-3 text-[#b42318]">{error}</p>}
