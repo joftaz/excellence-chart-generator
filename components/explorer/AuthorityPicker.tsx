@@ -58,7 +58,7 @@ export function AuthorityPicker({ items, value, color, taken, placeholder, onCha
 
   return (
     <div ref={root} className="relative">
-      <div className="flex h-[50px] w-full items-center rounded-[10px] border border-gray-4 bg-white lg:w-[240px]">
+      <div className="flex h-[50px] w-full items-center rounded-[10px] border-2 border-black bg-white lg:w-[240px]">
         <button
           type="button"
           aria-haspopup="listbox"
