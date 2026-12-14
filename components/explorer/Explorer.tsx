@@ -10,12 +10,15 @@ import {
   DISTRICT_COLORS,
   FALLBACK_COLOR,
   GENDER_VIEWS,
+  GROUP_OPTIONS,
   MAX_AUTHORITIES,
   SUBJECT_OPTIONS,
   placeLines,
+  TYPE_COLORS,
   toQuery,
   yearsOf,
   type ExplorerState,
+  type DistrictGroup,
   type ExplorerTab,
   type GenderView,
   type Place,
@@ -28,6 +31,8 @@ import type { Searchable } from "@/lib/search";
 type Props = {
   authorities: Searchable[];
   districts: Record<string, YearCounts[]>;
+  /** City authorities vs regional councils, summed per year */
+  types: Record<string, YearCounts[]>;
   /** Rows of the authorities in the URL, already loaded by the server */
   initialSelected: AuthorityRows[];
   initial: ExplorerState;
@@ -39,10 +44,11 @@ const STORAGE_KEY = "explorer:authorities";
 
 const selectClass = "h-[50px] min-w-[150px]";
 
-export function Explorer({ authorities, districts, initialSelected, initial, urlHadAuthorities }: Props) {
+export function Explorer({ authorities, districts, types, initialSelected, initial, urlHadAuthorities }: Props) {
   const [tab, setTab] = useState<ExplorerTab>(initial.tab);
   const [subject, setSubject] = useState<Subject>(initial.subject);
   const [view, setView] = useState<GenderView>(initial.view);
+  const [group, setGroup] = useState<DistrictGroup>(initial.group);
   const [hidden, setHidden] = useState<string[]>(initial.hidden);
   // Chosen authorities, in pick order (it fixes the line colours); a slot is null while empty.
   const [selected, setSelected] = useState<(AuthorityRows | null)[]>(() =>
@@ -54,9 +60,9 @@ export function Explorer({ authorities, districts, initialSelected, initial, url
 
   // Keep the address bar in sync, so the view can be shared (no navigation, no server round trip).
   useEffect(() => {
-    window.history.replaceState(null, "", `/explorer${toQuery({ tab, subject, view, codes, hidden })}`);
+    window.history.replaceState(null, "", `/explorer${toQuery({ tab, group, subject, view, codes, hidden })}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab, subject, view, hidden, codes.join(",")]);
+  }, [tab, group, subject, view, hidden, codes.join(",")]);
 
   // Remember the viewer's last set of authorities (only after they changed it themselves).
   const remember = (next: (AuthorityRows | null)[]) => {
@@ -99,16 +105,19 @@ export function Explorer({ authorities, districts, initialSelected, initial, url
     }
   }
 
-  const districtNames = Object.keys(districts);
+  // First tab: the districts, or city authorities against regional councils (chosen in the dropdown).
+  const groupRows = group === "type" ? types : districts;
+  const groupColors = group === "type" ? TYPE_COLORS : DISTRICT_COLORS;
+  const districtNames = Object.keys(groupRows);
   const places = useMemo<Place[]>(() => {
     if (tab === "district") {
       return districtNames
         .filter((d) => !hidden.includes(d))
-        .map((d) => ({ key: d, label: d, color: DISTRICT_COLORS[d] ?? FALLBACK_COLOR, rows: districts[d] }));
+        .map((d) => ({ key: d, label: d, color: groupColors[d] ?? FALLBACK_COLOR, rows: groupRows[d] }));
     }
     return selected.flatMap((s, i) => (s ? [{ key: String(s.code), label: s.name, color: AUTHORITY_COLORS[i], rows: s.rows }] : []));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab, districts, hidden, selected]);
+  }, [tab, groupRows, hidden, selected]);
 
   const years = useMemo(() => yearsOf(places), [places]);
   const lines = useMemo(() => placeLines(places, years, subject, view), [places, years, subject, view]);
@@ -129,7 +138,7 @@ export function Explorer({ authorities, districts, initialSelected, initial, url
         <div role="tablist" aria-label="סוג ההשוואה" className="flex overflow-hidden rounded-[6px] border border-gray-4">
           {(
             [
-              ["district", "מחוז חינוכי"],
+              ["district", GROUP_OPTIONS.find((g) => g.id === group)!.label],
               ["authority", "רשות מקומית"],
             ] as const
           ).map(([id, label]) => (
@@ -156,6 +165,25 @@ export function Explorer({ authorities, districts, initialSelected, initial, url
       </div>
 
       <div className="mt-8 flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:gap-5">
+        {tab === "district" && (
+          <label>
+            <span className="sr-only">קבוצות להשוואה</span>
+            <Select
+              value={group}
+              onChange={(e) => {
+                setGroup(e.target.value as DistrictGroup);
+                setHidden([]);
+              }}
+              className={`${selectClass} w-full lg:w-auto`}
+            >
+              {GROUP_OPTIONS.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.label}
+                </option>
+              ))}
+            </Select>
+          </label>
+        )}
         <label>
           <span className="sr-only">מקצוע</span>
           <Select value={subject} onChange={(e) => setSubject(e.target.value as Subject)} className={`${selectClass} w-full lg:w-auto`}>
@@ -192,13 +220,13 @@ export function Explorer({ authorities, districts, initialSelected, initial, url
 
         {tab === "district" && (
           <fieldset className="flex flex-wrap gap-x-6 gap-y-3 lg:mr-2">
-            <legend className="sr-only">מחוזות להצגה</legend>
+            <legend className="sr-only">{group === "type" ? "קבוצות להצגה" : "מחוזות להצגה"}</legend>
             {districtNames.map((d) => (
               <Check
                 key={d}
                 checked={!hidden.includes(d)}
                 onChange={(v) => setHidden((prev) => (v ? prev.filter((x) => x !== d) : [...prev, d]))}
-                color={DISTRICT_COLORS[d] ?? FALLBACK_COLOR}
+                color={groupColors[d] ?? FALLBACK_COLOR}
                 label={d}
                 display
               />
@@ -218,11 +246,11 @@ export function Explorer({ authorities, districts, initialSelected, initial, url
           <BrushChart
             years={years}
             lines={lines}
-            ariaLabel={`גרף השוואת ${tab === "district" ? "מחוזות" : "רשויות"}: ${subjectLabel}`}
+            ariaLabel={`גרף השוואת ${tab === "district" ? (group === "type" ? "רשויות עירוניות ומועצות אזוריות" : "מחוזות") : "רשויות"}: ${subjectLabel}`}
             caption={view === "compare" ? `חלקם של תלמידות ותלמידים מבין הזכאים, ${subjectLabel}` : `שיעור הזכאים, ${subjectLabel}`}
           />
         ) : (
-          <p className="py-24 text-center text-[24px]">{tab === "authority" ? "בחרו רשות אחת או יותר כדי להשוות" : "בחרו מחוז אחד או יותר"}</p>
+          <p className="py-24 text-center text-[24px]">{tab === "authority" ? "בחרו רשות אחת או יותר כדי להשוות" : "בחרו לפחות קבוצה אחת להשוואה"}</p>
         )}
       </div>
     </div>

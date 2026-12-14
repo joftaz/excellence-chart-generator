@@ -1,6 +1,7 @@
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { authority, authorityYear, districtYear, type AuthorityRow, type AuthorityYearRow } from "@/db/schema";
 import { getDb } from "@/lib/db";
+import { districtRows, TYPE_LABEL } from "./explorer";
 import { ratePct, type YearCounts } from "./metrics";
 
 export type AuthorityListItem = { code: number; name: string };
@@ -66,6 +67,16 @@ export async function getDistrictRows(): Promise<Record<string, YearCounts[]>> {
   const out: Record<string, YearCounts[]> = {};
   for (const { district, ...counts } of rows) (out[district] ??= []).push(counts);
   return out;
+}
+
+/** Raw counts of city authorities and regional councils per year (summed from the authorities; the label is the line's name). */
+export async function getTypeRows(): Promise<Record<string, YearCounts[]>> {
+  const rows = await getDb()
+    .select({ type: authority.authorityType, row: authorityYear })
+    .from(authorityYear)
+    .innerJoin(authority, eq(authority.code, authorityYear.authorityCode));
+  const labelled = rows.flatMap(({ type, row }) => (type === "city" || type === "regional" ? [{ ...row, district: TYPE_LABEL[type] }] : []));
+  return districtRows(labelled);
 }
 
 /**

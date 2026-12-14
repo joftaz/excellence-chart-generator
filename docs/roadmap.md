@@ -16,6 +16,8 @@ Each phase: plan (`docs/phase-N-plan.md`) → questions to Yoni → his review �
 7. [ ] Accessibility scan (WCAG AA)
 8. [~] Admin: image + yearly data upload — built (`docs/phase-8-plan.md`), needs ADMIN_* env vars in Vercel; manual test pending
 
+Explorer: the first tab compares districts, or city authorities against regional councils (new design, 14.12; `authority.authority_type` from the tool's "סוג רשות" column).
+
 Data: 2014–2024 (charts win over the table) and 2025 are loaded in the database; rules in `docs/data-2014-2025.md`.
 
 Waiting on the designer (Hila): landing-page button copy (#4), favicon and tab title (#5). Do not change before she confirms.

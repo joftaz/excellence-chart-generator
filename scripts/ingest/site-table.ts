@@ -42,6 +42,7 @@ async function main() {
             sizeClass: sql`excluded.size_class`,
             population: sql`excluded.population`,
             cluster: sql`excluded.cluster`,
+            authorityType: sql`excluded.authority_type`,
             published: sql`excluded.published`,
           },
         });

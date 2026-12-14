@@ -5,7 +5,7 @@ import { SearchBox } from "@/components/SearchBox";
 import { PartnerLogos } from "@/components/PartnerLogos";
 import { parseState } from "@/lib/data/explorer";
 import { getSetting, EXPLORER_DEFAULTS } from "@/lib/admin/settings";
-import { getAuthoritiesRows, getDistrictRows, getLeadingAuthorityCodes, listAuthorities } from "@/lib/data/queries";
+import { getAuthoritiesRows, getDistrictRows, getLeadingAuthorityCodes, getTypeRows, listAuthorities } from "@/lib/data/queries";
 import { SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = { title: `בואו לחקור את המצוינות בישראל - ${SITE_NAME}` };
@@ -20,7 +20,7 @@ export default async function ExplorerPage({ searchParams }: Props) {
   // Without authorities in the address: the ones set in the admin, else the three leading ones (the viewer's last choice replaces them on the client).
   const configured = initial.codes.length ? [] : ((await getSetting<number[]>(EXPLORER_DEFAULTS).catch(() => null)) ?? []);
   const codes = initial.codes.length ? initial.codes : configured.length ? configured : await getLeadingAuthorityCodes();
-  const [authorities, districts, initialSelected] = await Promise.all([listAuthorities(), getDistrictRows(), getAuthoritiesRows(codes)]);
+  const [authorities, districts, types, initialSelected] = await Promise.all([listAuthorities(), getDistrictRows(), getTypeRows(), getAuthoritiesRows(codes)]);
 
   return (
     <section className="px-5 pb-16 pt-6 lg:pb-1 lg:pt-[37px]">
@@ -40,7 +40,7 @@ export default async function ExplorerPage({ searchParams }: Props) {
         <p className="mx-auto mt-6 max-w-[1000px] text-center text-[20px] leading-8 lg:mt-[40px] lg:text-[24px]">{INTRO}</p>
 
         <div className="mt-10 lg:mt-[34px]">
-          <Explorer authorities={authorities} districts={districts} initialSelected={initialSelected} initial={initial} urlHadAuthorities={initial.codes.length > 0} />
+          <Explorer authorities={authorities} districts={districts} types={types} initialSelected={initialSelected} initial={initial} urlHadAuthorities={initial.codes.length > 0} />
         </div>
       </div>
     </section>
