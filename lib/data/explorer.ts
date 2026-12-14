@@ -1,4 +1,4 @@
-import { aggregate, genderShareSeries, latestYears, series, type Gender, type Subject, type YearCounts } from "./metrics";
+import { aggregate, latestYears, series, type Gender, type Subject, type YearCounts } from "./metrics";
 
 // Pure helpers of the explorer (research tool): views, place colours, district totals, chart lines.
 
@@ -67,8 +67,7 @@ export function placeLines(places: Place[], years: number[], subject: Subject, v
   return places.flatMap((p) =>
     genders.map((g) => {
       const compare = view === "compare";
-      // The comparison view shows each gender's share of those who reached the subject (girls + boys = 100%).
-      const byYear = new Map((compare ? genderShareSeries(p.rows, subject, g as "girls" | "boys") : series(p.rows, subject, g)).map((s) => [s.year, s.value]));
+      const byYear = new Map(series(p.rows, subject, g).map((s) => [s.year, s.value]));
       return {
         key: `${p.key}-${g}`,
         label: compare ? `${p.label}, ${GENDER_LABEL[g]}` : p.label,

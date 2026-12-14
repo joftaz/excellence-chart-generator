@@ -164,7 +164,7 @@ export function Explorer({ authorities, districts, types, initialSelected, initi
         </button>
       </div>
 
-      <div className="mt-8 flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:gap-5">
+      <div className={`mt-8 flex flex-col gap-4 lg:flex-row lg:items-center ${tab === "district" ? "lg:flex-wrap xl:flex-nowrap lg:gap-3" : "lg:flex-wrap lg:gap-5"}`}>
         {tab === "district" && (
           <label>
             <span className="sr-only">קבוצות להשוואה</span>
@@ -219,7 +219,7 @@ export function Explorer({ authorities, districts, types, initialSelected, initi
           ))}
 
         {tab === "district" && (
-          <fieldset className="flex flex-wrap gap-x-6 gap-y-3 lg:mr-2">
+          <fieldset className="flex flex-wrap gap-x-5 gap-y-3 xl:flex-nowrap lg:gap-x-3">
             <legend className="sr-only">{group === "type" ? "קבוצות להצגה" : "מחוזות להצגה"}</legend>
             {districtNames.map((d) => (
               <Check
@@ -247,7 +247,7 @@ export function Explorer({ authorities, districts, types, initialSelected, initi
             years={years}
             lines={lines}
             ariaLabel={`גרף השוואת ${tab === "district" ? (group === "type" ? "רשויות עירוניות ומועצות אזוריות" : "מחוזות") : "רשויות"}: ${subjectLabel}`}
-            caption={view === "compare" ? `חלקם של תלמידות ותלמידים מבין הזכאים, ${subjectLabel}` : `שיעור הזכאים, ${subjectLabel}`}
+            caption={`שיעור הזכאים, ${subjectLabel}`}
           />
         ) : (
           <p className="py-24 text-center text-[24px]">{tab === "authority" ? "בחרו רשות אחת או יותר כדי להשוות" : "בחרו לפחות קבוצה אחת להשוואה"}</p>

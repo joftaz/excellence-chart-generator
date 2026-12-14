@@ -51,16 +51,6 @@ export function girlsSharePct(row: YearCounts, key: CountKey): number | null {
   return (girls / total) * 100;
 }
 
-/** Girls' and boys' shares (0-100) of those who reached the subject; the two always add up to 100. */
-export function genderShareSeries(rows: YearCounts[], subject: Subject, gender: "girls" | "boys"): SeriesPoint[] {
-  return [...rows]
-    .sort((a, b) => a.year - b.year)
-    .map((row) => {
-      const girls = girlsSharePct(row, SUBJECT_KEY[subject]);
-      return { year: row.year, value: girls === null ? null : gender === "girls" ? girls : 100 - girls };
-    });
-}
-
 /** Sum counts of several authorities (for district / sector / national aggregates). */
 export function aggregate(rows: YearCounts[], year: number): YearCounts {
   const out: YearCounts = { year };
