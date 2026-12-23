@@ -31,12 +31,12 @@ export function PotentialSection({ row }: { row: AuthorityYearRow | undefined })
         {/* Laid out left-to-right like the design: label | girls | total | bar */}
         <div dir="ltr" className="mx-auto mt-12 max-w-[1151px] text-start">
           <div className="flex items-end gap-2 pb-1 text-[16px] lg:gap-0 lg:text-[18px]">
-            <span className="min-w-0 flex-1 lg:flex-none lg:basis-[236px]" />
+            <span className="hidden lg:block lg:shrink-0 lg:basis-[236px]" />
             {/* Right-aligned over the girls number; the text may extend to the left, over the empty label column */}
             <span className="relative h-6 w-[52px] shrink-0 lg:w-[120px]">
               <span className="absolute bottom-0 right-0 whitespace-nowrap text-[#830b5f] lg:pe-[5px]">תלמידות</span>
             </span>
-            <span className="w-[44px] shrink-0 whitespace-nowrap lg:ms-[40px] lg:w-[90px]">סה״כ</span>
+            <span className="w-[44px] shrink-0 whitespace-nowrap text-end lg:ms-[40px] lg:w-[90px]">סה״כ</span>
           </div>
           <ul className="flex flex-col gap-[28px] lg:gap-[33px]">
             {ROWS.map(({ key, label, info }) => {

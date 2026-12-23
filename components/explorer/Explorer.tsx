@@ -138,7 +138,7 @@ export function Explorer({ authorities, districts, types, initialSelected, initi
         <div role="tablist" aria-label="סוג ההשוואה" className="flex overflow-hidden rounded-[6px] border border-gray-4">
           {(
             [
-              ["district", GROUP_OPTIONS.find((g) => g.id === group)!.label],
+              ["district", "ר.עירוניות/מ. אזוריות"],
               ["authority", "רשות מקומית"],
             ] as const
           ).map(([id, label]) => (

@@ -67,7 +67,7 @@ export function AuthorityView({ data }: { data: AuthorityData }) {
         </div>
       </section>
 
-      <GirlsSection row={currentRow} yearsLabel={yearsLabel} />
+      <GirlsSection row={currentRow} year={latestYear} />
       <PotentialSection row={currentRow} />
       <SummarySection fullReportButton />
     </>

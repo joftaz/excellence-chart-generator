@@ -28,8 +28,8 @@ export const DISTRICT_COLORS: Record<string, string> = {
 /** First tab: compare the educational districts, or city authorities against regional councils. */
 export type DistrictGroup = "district" | "type";
 export const GROUP_OPTIONS: { id: DistrictGroup; label: string }[] = [
-  { id: "district", label: "מחוזות" },
   { id: "type", label: "ר.עירוניות/מ. אזוריות" },
+  { id: "district", label: "מחוזות" },
 ];
 export const TYPE_LABEL = { city: "רשויות מקומיות", regional: "מועצות אזוריות" } as const;
 export const TYPE_COLORS: Record<string, string> = { [TYPE_LABEL.city]: "#86b14a", [TYPE_LABEL.regional]: "#f59a2a" };
@@ -103,7 +103,7 @@ export function parseState(params: Record<string, string | string[] | undefined>
   const pick = <T extends string>(v: string, allowed: readonly T[], fallback: T): T => (allowed as readonly string[]).includes(v) ? (v as T) : fallback;
   return {
     tab: pick(one("tab"), ["district", "authority"], "district"),
-    group: pick(one("group"), GROUP_OPTIONS.map((g) => g.id), "district"),
+    group: pick(one("group"), GROUP_OPTIONS.map((g) => g.id), "type"),
     subject: pick(one("subject"), SUBJECT_OPTIONS.map((s) => s.id), "tech"),
     view: pick(one("view"), GENDER_VIEWS.map((v) => v.id), "all"),
     codes: [...new Set(one("authorities").split(",").filter((c) => /^\d+$/.test(c)).map(Number))].slice(0, MAX_AUTHORITIES),
@@ -114,7 +114,7 @@ export function parseState(params: Record<string, string | string[] | undefined>
 export function toQuery(s: ExplorerState): string {
   const q = new URLSearchParams();
   if (s.tab !== "district") q.set("tab", s.tab);
-  if (s.group !== "district") q.set("group", s.group);
+  if (s.group !== "type") q.set("group", s.group);
   if (s.subject !== "tech") q.set("subject", s.subject);
   if (s.view !== "all") q.set("view", s.view);
   if (s.codes.length) q.set("authorities", s.codes.join(","));
