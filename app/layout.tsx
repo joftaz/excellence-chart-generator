@@ -25,9 +25,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="he" dir="rtl" className={`${fredoka.variable} ${rubikDirt.variable}`}>
-      <body className="min-h-screen bg-white antialiased">
+      <body className="flex min-h-screen flex-col bg-white antialiased">
         <Header />
-        <main>{children}</main>
+        {/* flex-1: on a tall screen the footer stays at the bottom, without a white strip under it */}
+        <main className="flex-1">{children}</main>
         <Footer />
         <GoogleAnalytics />
       </body>

@@ -1,7 +1,7 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { release } from "@/db/schema";
+import { authorityYear, release } from "@/db/schema";
 import { requireAdmin } from "@/lib/admin/auth";
 import { listFiles, MATERIAL_SLOTS } from "@/lib/admin/files";
 import { getDb } from "@/lib/db";
@@ -21,10 +21,11 @@ export default async function YearPage({ params }: { params: Promise<{ year: str
   if (!Number.isInteger(year) || year < 2000 || year > 2100) notFound();
 
   const db = getDb();
-  const [releases, files, [draft]] = await Promise.all([
+  const [releases, files, [draft], [current]] = await Promise.all([
     db.select({ id: release.id, status: release.status, sourceName: release.sourceName, createdAt: release.createdAt, publishedAt: release.publishedAt }).from(release).where(eq(release.year, year)).orderBy(desc(release.id)).limit(15),
     listFiles(year),
     db.select().from(release).where(and(eq(release.year, year), eq(release.status, "draft"))).orderBy(desc(release.id)).limit(1),
+    db.select({ rows: count() }).from(authorityYear).where(eq(authorityYear.year, year)),
   ]);
   const latestPublished = releases.find((r) => r.status === "published")?.id;
   const graphBySlot = new Map(files.filter((f) => f.kind === "graph").map((f) => [f.slot, { id: f.id, name: f.name, size: f.size, mime: f.mime }]));
@@ -38,6 +39,16 @@ export default async function YearPage({ params }: { params: Promise<{ year: str
 
       <h2 className={h2}>נתונים</h2>
       <p className="mb-4 text-gray-text">מעלים את הטבלה, רואים דוח בדיקה, ורק אז מפרסמים. הנתונים מתעדכנים באתר מיד אחרי הפרסום.</p>
+      <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[10px] border border-gray-4 p-4">
+        {current.rows > 0 ? (
+          <>
+            <span>הנתונים שבאתר לשנת {year}: {current.rows} רשויות.</span>
+            <a href={`/api/admin/data/export?year=${year}`} download className="inline-flex h-[40px] items-center rounded-[10px] border-2 border-black px-4 text-[16px]">הורדת הנתונים (xlsx)</a>
+          </>
+        ) : (
+          <span>אין עדיין באתר נתונים לשנת {year}.</span>
+        )}
+      </div>
       <DataUpload year={year} draft={draft ? { id: draft.id, sourceName: draft.sourceName, report: draft.report as Report } : null} />
       {releases.length > 0 && (
         <ul className="mt-6 flex flex-col gap-1 text-[16px]">

@@ -128,7 +128,10 @@ export function BrushChart({ years, lines: visible, ariaLabel, caption }: Props)
         >
           <svg
             viewBox={`0 0 ${W} ${H}`}
-            className="block h-auto w-full touch-pan-y select-none"
+            // touch-manipulation: a finger can swipe the chart sideways to the early years (and scroll the page).
+            className="block h-auto w-full touch-manipulation select-none"
+            // WebKit draws Hebrew SVG text back to front when any letter-spacing is set (the body has one).
+            style={{ letterSpacing: 0 }}
             onPointerMove={onPointerMove}
             onPointerDown={onPointerMove}
             onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}

@@ -43,7 +43,7 @@ describe("explorer state in the URL", () => {
   it("round-trips and ignores bad input", () => {
     const s = parseState({ tab: "authority", group: "type", subject: "math", view: "compare", authorities: "5,7,7,x,9,11", hide: "צפון" });
     expect(s).toEqual({ tab: "authority", group: "type", subject: "math", view: "compare", codes: [5, 7, 9], hidden: ["צפון"] });
-    expect(parseState({ tab: "nope", subject: "zzz", view: "x" })).toEqual({ tab: "district", group: "district", subject: "tech", view: "all", codes: [], hidden: [] });
+    expect(parseState({ tab: "nope", subject: "zzz", view: "x" })).toEqual({ tab: "district", group: "type", subject: "tech", view: "all", codes: [], hidden: [] });
     expect(toQuery(parseState({}))).toBe("");
     expect(parseState(Object.fromEntries(new URLSearchParams(toQuery(s))))).toEqual(s);
   });

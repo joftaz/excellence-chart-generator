@@ -81,7 +81,7 @@ export function RankingViewer({ index, onIndexChange }: { index: number | null; 
               </button>
             </div>
             <a href={rankingDownloadUrl(current.slug)} download className={actionButton}>
-              שמירת גרף
+              הורדת גרף
             </a>
             <button type="button" onClick={() => onIndexChange(null)} className={actionButton}>
               סגירה

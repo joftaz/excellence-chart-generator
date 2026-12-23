@@ -15,16 +15,16 @@ function Pie({ pct, color }: { pct: number | null; color: string }) {
   );
 }
 
-type Props = { row: AuthorityYearRow | undefined; yearsLabel: string };
+type Props = { row: AuthorityYearRow | undefined; year: number };
 
-export function GirlsSection({ row, yearsLabel }: Props) {
+export function GirlsSection({ row, year }: Props) {
   // Bars are scaled to this authority's own largest value (=100%), so small authorities still fill the container.
   const maxGirls = Math.max(0, ...SUBJECTS.map((s) => row?.[`${SUBJECT_KEY[s.id]}Girls`] ?? 0));
   return (
     <section className="bg-[#faf6f9] px-5 py-14 lg:pb-[86px] lg:pt-[73px]">
       <div className="mx-auto max-w-[1117px] text-center">
         <h2 className="font-display text-[32px] font-normal leading-tight tracking-normal text-slate lg:text-[40px]">שיעור תלמידות ומספר זכאיות</h2>
-        <p className="mt-5 text-[18px] leading-8 lg:mt-[13px] lg:text-[20px]">שיעור הזכאיות לתעודת בגרות הכוללת 5 יח״ל, {yearsLabel}</p>
+        <p className="mt-5 text-[18px] leading-8 lg:mt-[13px] lg:text-[20px]">שיעור הזכאיות לתעודת בגרות הכוללת 5 יח״ל, {year}</p>
 
         {/* Left-to-right like the design: label | % | pie | bar (anchored left) + count at the bar's end */}
         <ul dir="ltr" className="mt-10 flex flex-col gap-6 lg:mt-[45px] lg:gap-[25px]">
